@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "../api.js";
 import { formatContext, formatPrice } from "../format.js";
+import { useDemo } from "../demo.js";
 import { useCatalogSearch } from "../hooks.js";
 import EmbeddingCard from "./EmbeddingCard.jsx";
 import { IconAlert, IconCheck, IconSearch } from "./Icons.jsx";
@@ -57,7 +58,7 @@ function ApiKeyCard({ settings, onSaved }) {
   );
 }
 
-function ModelCard({ settings, onSaved }) {
+function ModelCard({ settings, onSaved, readOnly }) {
   const [q, setQ] = useState("");
   const { result, error: searchError } = useCatalogSearch(api.models, q);
   const [state, setState] = useState({});
@@ -82,6 +83,7 @@ function ModelCard({ settings, onSaved }) {
         <span>Riserva</span>
         <strong>{settings.fallbackModels.length ? settings.fallbackModels.map((m) => <code key={m}>{m}</code>) : "nessuno"}</strong>
       </div>
+      {!readOnly && <>
       <label className="search">
         <IconSearch size={16} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un modello (es. deepseek flash, claude, gpt)…" aria-label="Cerca un modello" />
@@ -104,6 +106,7 @@ function ModelCard({ settings, onSaved }) {
           Ripristina il predefinito ({current.default})
         </button>
       )}
+      </>}
       {state.ok && <p className="notice notice-ok">{state.ok}</p>}
       {state.error && <p className="notice notice-error">{state.error}</p>}
     </section>
@@ -111,6 +114,7 @@ function ModelCard({ settings, onSaved }) {
 }
 
 export default function Settings({ onChanged }) {
+  const demo = useDemo();
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -124,16 +128,20 @@ export default function Settings({ onChanged }) {
     <div className="page">
       <header className="view-head">
         <h1 className="view-title">Impostazioni</h1>
-        <p className="view-sub">Provider e modello usati dall'agente. Le modifiche valgono dal messaggio successivo.</p>
+        <p className="view-sub">
+          {demo.enabled
+            ? "Provider e modello usati dall'agente. Nella demo pubblica le impostazioni sono in sola lettura."
+            : "Provider e modello usati dall'agente. Le modifiche valgono dal messaggio successivo."}
+        </p>
       </header>
       <div className="page-body narrow stack">
         {error && <p className="notice notice-error">{error}</p>}
         {!settings && !error && <p className="muted">Caricamento…</p>}
         {settings && (
           <>
-            <ApiKeyCard settings={settings} onSaved={saved} />
-            <ModelCard settings={settings} onSaved={saved} />
-            <EmbeddingCard />
+            {!demo.enabled && <ApiKeyCard settings={settings} onSaved={saved} />}
+            <ModelCard settings={settings} onSaved={saved} readOnly={demo.enabled} />
+            <EmbeddingCard readOnly={demo.enabled} />
           </>
         )}
       </div>

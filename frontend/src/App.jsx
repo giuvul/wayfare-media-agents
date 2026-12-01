@@ -7,9 +7,11 @@ import { IconMenu } from "./components/Icons.jsx";
 import KnowledgeBase from "./components/kb/KnowledgeBase.jsx";
 import Settings from "./components/Settings.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import { DemoContext, forgetConversation, myConversations, rememberConversation, turnstileToken } from "./demo.js";
 import { navigate, useRoute } from "./router.js";
 
 const LOADING_THREAD = { messages: [], loading: true };
+const NO_DEMO = { enabled: false, turnstileSiteKey: null };
 
 export default function App() {
   const route = useRoute();
@@ -17,6 +19,8 @@ export default function App() {
   const [busyIds, setBusyIds] = useState(() => new Set());
   const [history, setHistory] = useState(null);
   const [health, setHealth] = useState(null);
+  const [demo, setDemo] = useState(null); // demo pubblica: null finché il server non risponde
+  const demoPassRef = useRef(null); // { pass, expiresAt } rilasciato dopo la verifica anti-bot
   const [docTarget, setDocTarget] = useState(null); // { source, section } del documento aperto nel pannello
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
@@ -36,15 +40,29 @@ export default function App() {
   }, [menuOpen]);
   const controllers = useRef(new Map());
 
-  const refreshHistory = useCallback(() => api.conversations().then((r) => setHistory(r.conversations)).catch(() => setHistory([])), []);
+  const refreshHistory = useCallback(() => {
+    if (!demo) return;
+    api.conversations(demo.enabled ? myConversations() : undefined).then((r) => setHistory(r.conversations)).catch(() => setHistory([]));
+  }, [demo]);
   const refreshHealth = useCallback(() => api.health().then(setHealth), []);
+  const refreshDemo = useCallback(() => api.demo().then(setDemo), []);
 
   useEffect(() => {
-    refreshHistory();
+    refreshDemo();
     refreshHealth();
     const timer = setInterval(refreshHealth, 30_000);
     return () => clearInterval(timer);
-  }, [refreshHistory, refreshHealth]);
+  }, [refreshDemo, refreshHealth]);
+  useEffect(() => refreshHistory(), [refreshHistory]);
+
+  /** Pass per la chat se la demo usa Turnstile: riusato finché è valido, altrimenti nuova verifica. */
+  const demoPass = useCallback(async (renew = false) => {
+    if (!demo?.turnstileSiteKey) return null;
+    const p = demoPassRef.current;
+    if (!renew && p && p.expiresAt - Date.now() > 60_000) return p.pass;
+    demoPassRef.current = await api.verifyDemo(await turnstileToken(demo.turnstileSiteKey));
+    return demoPassRef.current.pass;
+  }, [demo]);
 
   // apertura di una conversazione salvata: i messaggi arrivano dal server
   const currentId = route.view === "chat" ? route.id : null;
@@ -74,6 +92,7 @@ export default function App() {
         id = crypto.randomUUID();
         setThreads((t) => ({ ...t, [id]: { messages: [] } }));
         navigate(`/c/${id}`, { replace: true });
+        if (demo?.enabled) rememberConversation(id);
       }
       const controller = new AbortController();
       controllers.current.set(id, controller);
@@ -104,7 +123,13 @@ export default function App() {
       };
 
       try {
-        await streamChat({ message, sessionId: id, signal: controller.signal, onEvent });
+        const chat = async (renew) => streamChat({ message, sessionId: id, signal: controller.signal, onEvent, demoPass: await demoPass(renew) });
+        try {
+          await chat(false);
+        } catch (err) {
+          if (err.code !== "verifica") throw err;
+          await chat(true); // pass scaduto o server riavviato: una nuova verifica e un solo nuovo tentativo
+        }
         update(id, (m) => (m.status === "streaming" ? { ...m, status: "error", error: "La risposta si è interrotta. Riprova." } : m));
       } catch (err) {
         const stopped = controller.signal.aborted;
@@ -126,9 +151,10 @@ export default function App() {
           return next;
         });
         refreshHistory();
+        if (demo?.enabled) refreshDemo(); // domande rimaste
       }
     },
-    [currentId, busyIds, update, refreshHistory],
+    [currentId, busyIds, update, refreshHistory, demo, demoPass, refreshDemo],
   );
 
   const remove = useCallback(
@@ -139,6 +165,7 @@ export default function App() {
         window.alert(err.message);
         return;
       }
+      forgetConversation(id);
       setThreads(({ [id]: _removed, ...rest }) => rest);
       if (currentId === id) navigate("/");
       refreshHistory();
@@ -153,7 +180,7 @@ export default function App() {
   const title = currentId ? history?.find((c) => c.id === currentId)?.title : null;
 
   return (
-    <>
+    <DemoContext.Provider value={demo ?? NO_DEMO}>
     <div className="app" inert={drawer ? true : undefined}>
       <Sidebar route={route} history={history} busyIds={busyIds} health={health} onDelete={remove}
         open={menuOpen} onClose={() => setMenuOpen(false)} />
@@ -173,6 +200,8 @@ export default function App() {
       </div>
     </div>
     {drawer && <DocDrawer target={drawer} onClose={() => setDocTarget(null)} />}
-    </>
+    {/* widget di Cloudflare Turnstile: visibile solo se la verifica chiede un'interazione */}
+    <div id="turnstile" className="turnstile-host" />
+    </DemoContext.Provider>
   );
 }

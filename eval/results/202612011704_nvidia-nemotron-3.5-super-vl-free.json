@@ -1,0 +1,1710 @@
+{
+  "summary": {
+    "data": "2026-12-01T17:04:40.538Z",
+    "modello": "nvidia/nemotron-3.5-super-vl:free",
+    "casi": 20,
+    "superati": 20,
+    "percorso_corretto": 20,
+    "percorso_ottimale": 20,
+    "errori": 0,
+    "tempo_mediano_s": 7.022,
+    "tempo_p90_s": 51.299,
+    "costo_usd": 0
+  },
+  "results": [
+    {
+      "id": "kb-cancellazione",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §4.3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /50\\s?%/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 5960,
+      "turns": [
+        {
+          "message": "Che penale paga un cliente che cancella la campagna 10 giorni prima dell'inizio del flight?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook le regole sulle penali di cancellazione delle campagne in base ai giorni di preavviso.",
+              "input": "penali cancellazione campagna giorni prima inizio flight",
+              "ok": true,
+              "ms": 379,
+              "sources": [
+                "4.3",
+                "4.4",
+                "5.1",
+                "2.6",
+                "12"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "La penale è del **50% del valore pianificato della campagna** (impression pianificate × CPM contrattuale).\n\nSecondo l'handbook, le cancellazioni effettuate da 7 a 14 giorni prima dell'inizio del flight prevedono una penale del 50% [§4.3]. Dieci giorni prima rientrano quindi in questa fascia.\n\nPer riferimento, le altre fasce sono: oltre 30 giorni nessuna penale; da 15 a 30 giorni il 25%; meno di 7 giorni o flight già iniziato il 100% del valore residuo [§4.3].",
+          "error": null,
+          "firstTokenMs": 5103,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144120-EnOHZ6U4smXarQ4IVs9T",
+              "gen-1796144122-cY3DFkx1MpNm9FinSOuW"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 5960,
+          "served": {
+            "gen-1796144122-cY3DFkx1MpNm9FinSOuW": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144120-EnOHZ6U4smXarQ4IVs9T": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-opzione",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §4.1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /7 giorni|sette giorni/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 3303,
+      "turns": [
+        {
+          "message": "Per quanto tempo posso tenere in opzione una proposta commerciale?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook la durata massima di un'opzione su una proposta commerciale",
+              "input": "durata opzione proposta commerciale validità offerta",
+              "ok": true,
+              "ms": 340,
+              "sources": [
+                "4.1",
+                "1.1",
+                "6",
+                "7.3",
+                "11"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "Una proposta commerciale può essere tenuta in opzione per **7 giorni di calendario**. Durante questo periodo l'inventario è bloccato per il cliente; trascorsi i 7 giorni senza conferma, l'opzione decade automaticamente e l'inventario torna disponibile. La prenotazione diventa definitiva con la firma dell'ordine di inserzione (IO). [§4.1]",
+          "error": null,
+          "firstTokenMs": 3036,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144126-fP9k17Rz07zaPiHoScvi",
+              "gen-1796144127-fWRC3j0IxDb3OXpCen7R"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 3303,
+          "served": {
+            "gen-1796144126-fP9k17Rz07zaPiHoScvi": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144127-fWRC3j0IxDb3OXpCen7R": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-tetto-sconto",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §3.3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /25\\s?%/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 6999,
+      "turns": [
+        {
+          "message": "Qual è lo sconto massimo complessivo che possiamo concedere sul listino?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook le regole sugli sconti massimi applicabili al listino",
+              "input": "sconto massimo listino condizioni di vendita sconti concessibili",
+              "ok": true,
+              "ms": 512,
+              "sources": [
+                "3.3",
+                "3.2",
+                "3",
+                "1.1",
+                "3.1"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "Lo sconto massimo complessivo concedibile sul listino è **il 25%**.\n\nQualsiasi contratto con CPM contrattuale inferiore al 75% del listino è fuori policy, anche se approvato, e deve essere segnalato al Controllo di Gestione per la revisione trimestrale dei margini [§3.3].\n\nIl tetto si compone di:\n- **Sconto volume** fino al 20% (per campagne da 6 milioni di impression pianificate in su; 15% da 3 milioni, 10% da 1 milione) [§3.2];\n- **Sconto aggiuntivo** fino a 5 punti percentuali oltre lo sconto volume, solo con approvazione scritta dell'Head of Sales (es. clienti con accordo annuale o lanci strategici) [§3.3].\n\nIl CPM risultante (listino meno sconti) è quello indicato nell'ordine di inserzione e usato per fatturazione e calcolo dei make-good [§3.3].",
+          "error": null,
+          "firstTokenMs": 5763,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144129-U00g02i6sUgnIBXsIwdB",
+              "gen-1796144131-hrVfun1d3nR8tPinhd5O"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 6999,
+          "served": {
+            "gen-1796144131-hrVfun1d3nR8tPinhd5O": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144129-U00g02i6sUgnIBXsIwdB": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-alcolici",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §7.2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /Lounge/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /Baggage/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 7022,
+      "turns": [
+        {
+          "message": "Un marchio di liquori vuole comprare i Gate Screen: possiamo accettare?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Verifico se esistono restrizioni sulla pubblicità di alcolici/liquori e sui formati Gate Screen",
+              "input": "policy contenuti pubblicità alcolici liquori restrizioni formati Gate Screen aeroporti",
+              "ok": true,
+              "ms": 366,
+              "sources": [
+                "7.2",
+                "2.1",
+                "3.1",
+                "1",
+                "7.1"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "No, non possiamo accettare la campagna di un marchio di liquori sui Gate Screen.\n\nSecondo l'handbook commerciale, gli alcolici sono ammessi **solo** nei formati **Lounge Screen** e **Baggage Claim Wall**, con obbligo di messaggio di consumo responsabile [§7.2]. I Gate Screen sono schermi installati nelle aree di imbarco (gate) [§2.1], quindi non rientrano tra i formati consentiti per questa categoria merceologica.\n\nSe il brand è interessato, possiamo proporgli invece i formati Lounge Screen o Baggage Claim Wall, sempre con l'inserimento del messaggio di consumo responsabile in creatività.",
+          "error": null,
+          "firstTokenMs": 6304,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144136-hdVma5uAo2HGCEG0c6A5",
+              "gen-1796144139-D0jc7Z8ElGO6SblA7NzM"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 7022,
+          "served": {
+            "gen-1796144136-hdVma5uAo2HGCEG0c6A5": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144139-D0jc7Z8ElGO6SblA7NzM": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-reach",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §6.2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /non (è|e') additiva|non si (può|possono) sommare|non va sommata|sovrastim/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 6063,
+      "turns": [
+        {
+          "message": "Posso sommare la reach giornaliera per dare al cliente il pubblico totale della campagna?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Verificare se la reach giornaliera può essere sommata per ottenere il pubblico totale della campagna secondo la metodologia aziendale",
+              "input": "reach giornaliera somma pubblico totale campagna deduplicazione audience",
+              "ok": true,
+              "ms": 301,
+              "sources": [
+                "6.2",
+                "6.7",
+                "8",
+                "1",
+                "5.1"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "No, non puoi sommare la reach giornaliera per ottenere il pubblico totale della campagna.\n\nLa reach non è additiva: lo stesso passeggero può essere raggiunto in più giorni o in più aeroporti (ad esempio all'andata e al ritorno), quindi la somma delle reach giornaliere sovrastima il pubblico reale [§6.2].\n\nPer confrontare periodi o aeroporti si usano le impression, mentre il report di fine campagna riporta la reach giornaliera media come metrica di sintesi [§6.7].",
+          "error": null,
+          "firstTokenMs": 5650,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144143-r3biDrKv94DjNdlwFHHi",
+              "gen-1796144146-mCY1PE99GTf2kgeC5tK5"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 6063,
+          "served": {
+            "gen-1796144143-r3biDrKv94DjNdlwFHHi": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144146-mCY1PE99GTf2kgeC5tK5": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-attribuzione",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §6.4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /7 giorni|sette giorni/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 4530,
+      "turns": [
+        {
+          "message": "Entro quanto tempo dalla scansione del QR una conversione viene attribuita alla campagna?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook la regola di attribuzione delle conversioni dopo la scansione di un QR code",
+              "input": "attribuzione conversione scansione QR tempo finestra conversione post-scan",
+              "ok": true,
+              "ms": 348,
+              "sources": [
+                "6.4",
+                "12",
+                "6.7",
+                "8",
+                "2.6"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "Una conversione viene attribuita alla campagna se avviene **entro 7 giorni dalla scansione del QR**, sullo stesso dispositivo [§6.4].\n\nIl tasso di conversione si calcola come conversioni diviso scansioni [§6.4].",
+          "error": null,
+          "firstTokenMs": 4450,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144149-7O8WTZH19ivw9FcHehcG",
+              "gen-1796144152-L26xNHHDJBN3NwQP9ZIk"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 4530,
+          "served": {
+            "gen-1796144149-7O8WTZH19ivw9FcHehcG": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144152-L26xNHHDJBN3NwQP9ZIk": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kb-assente",
+      "categoria": "documentazione",
+      "route": "kb",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb (atteso: kb | none)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /non (è|sono|viene|vengono)? ?(present|indicat|trattat|riportat|disponibil|contenut|menzionat)|non (contiene|tratta|riporta|copre|include|trovo|ho trovato)|nessuna informazione/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 4903,
+      "turns": [
+        {
+          "message": "Qual è la policy aziendale sui rimborsi delle spese di trasferta dei dipendenti?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook la policy sui rimborsi delle spese di trasferta dei dipendenti",
+              "input": "rimborsi spese di trasferta dipendenti policy aziendale",
+              "ok": true,
+              "ms": 241,
+              "sources": [
+                "4.4",
+                "9",
+                "11",
+                "2.5",
+                "12"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "La documentazione aziendale a mia disposizione (handbook commerciale e operativo 2025-2026) non contiene informazioni sulla policy di rimborso delle spese di trasferta dei dipendenti. I documenti consultati riguardano esclusivamente l'ambito commerciale e operativo della concessionaria (modifiche ai piani media, segmenti di audience, reclami, formati pubblicitari, FAQ per media buyer), ma non le policy HR o amministrative interne.\n\nSe hai bisogno di informazioni su regole, condizioni o procedure relative alle campagne pubblicitarie di Wayfare Media, posso aiutarti con quelle.",
+          "error": null,
+          "firstTokenMs": 4182,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144154-8sIkJZJmmjTvVGMsEOsW",
+              "gen-1796144156-l3v03CC7RHNXzR5B4BmG"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 4903,
+          "served": {
+            "gen-1796144156-l3v03CC7RHNXzR5B4BmG": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144154-8sIkJZJmmjTvVGMsEOsW": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-cpm-formato",
+      "categoria": "dati",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data | kb>data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 10.73",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 12.73",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 15.5",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 31.84",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 8.35",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 40957,
+      "turns": [
+        {
+          "message": "Qual è il CPM effettivo per formato?",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Calcolo il CPM effettivo per formato su tutte le campagne del dataset (gen 2025 - set 2026).",
+              "input": "Calcola il CPM effettivo per formato pubblicitario su tutte le campagne del dataset (periodo gennaio 2025 - settembre 2026). Definisci CPM effettivo = (spesa totale / impression erogate totali) * 1000. Raggruppa per formato e mostra per ciascuno: formato, spesa totale, impression erogate totali, CPM effettivo. Ordina per CPM effettivo decrescente. Se disponibile, includi anche il numero di campagne per formato. Restituisci una tabella e, se utile, un grafico a barre del CPM effettivo per formato.",
+              "ok": true,
+              "ms": 30824,
+              "charts": 1
+            }
+          ],
+          "answer": "Il CPM effettivo varia significativamente per formato:\n\n- **Lounge Screen**: 31,84 € (il più alto, quasi 4× il più economico)\n- **Gate Screen**: 15,50 € (oltre 110 milioni di impression erogate, spesa 1,71 mln €)\n- **Digital Totem**: 12,73 €\n- **Baggage Claim Wall**: 10,73 €\n- **Wi-Fi Portal**: 8,35 € (il più economico)\n\nIl CPM complessivo su tutti i formati è di **14,00 €**.\n\nI formati premium (Lounge Screen, Digital Totem) offrono CPM più alti su audience selezionate, mentre Wi-Fi Portal e Baggage Claim Wall si posizionano come opzioni a costo contenuto per copertura di massa. Gate Screen domina per volumi ma a un CPM moderato.\n\n[I dettagli numerici per formato e il grafico comparativo sono mostrati sotto questa risposta.]",
+          "error": null,
+          "firstTokenMs": 39207,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144159-95w10uZtPDN7p7e2D2ru",
+              "gen-1796144194-uLnrnynnBRrU1iWjrbN8"
+            ],
+            "analista": [
+              "gen-1796144163-oYEaPDiJKiCmWd77XFlH",
+              "gen-1796144185-4mKEUGeZDhksZLncu5s3"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 40957,
+          "served": {
+            "gen-1796144159-95w10uZtPDN7p7e2D2ru": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144185-4mKEUGeZDhksZLncu5s3": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144194-uLnrnynnBRrU1iWjrbN8": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144163-oYEaPDiJKiCmWd77XFlH": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-campagne",
+      "categoria": "dati",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 177",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 24845,
+      "turns": [
+        {
+          "message": "Quante campagne distinte ci sono nel dataset?",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Contare il numero di campagne distinte presenti nel dataset Wayfare Media.",
+              "input": "Conta quante campagne distinte (codici campagna univoci, es. WM-2025-0079) sono presenti nel dataset delle campagne Wayfare Media (periodo gen 2025 - set 2026). Non applicare filtri su aeroporto, formato, settore o periodo: considera l'intero dataset. Restituisci il numero totale di campagne distinte e, se possibile, l'elenco dei primi 10 codici campagna con relativo inserzionista.",
+              "ok": true,
+              "ms": 20220,
+              "charts": 0
+            }
+          ],
+          "answer": "Nel dataset Wayfare Media (gen 2025 – set 2026) sono presenti **177 campagne distinte**, considerando l'intero storico senza filtri su aeroporto, formato, settore o periodo.\n\nI codici campagna (es. WM-2025-0079) identificano i singoli contratti e spaziano tra inserzionisti di settori come Telco, Finanza, Automotive, Travel e Lusso.",
+          "error": null,
+          "firstTokenMs": 24480,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144199-QzWtTqfbZu0pCAaV8G5W",
+              "gen-1796144223-C9SPEDec8IZsfDs8SSoj"
+            ],
+            "analista": [
+              "gen-1796144203-zBonaYPiHiddU7pkueX2",
+              "gen-1796144215-Iy1lZdMMMOgILrFHuvYJ"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 24845,
+          "served": {
+            "gen-1796144203-zBonaYPiHiddU7pkueX2": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144215-Iy1lZdMMMOgILrFHuvYJ": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144223-C9SPEDec8IZsfDs8SSoj": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144199-QzWtTqfbZu0pCAaV8G5W": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-impression-totali",
+      "categoria": "dati",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 230630486",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 3228621.91",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 28005,
+      "turns": [
+        {
+          "message": "Quante impression sono state erogate in totale e quanto è la spesa complessiva?",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Calcolo il totale delle impression erogate e della spesa complessiva su tutto il dataset delle campagne.",
+              "input": "Calcola il totale complessivo delle impression erogate e della spesa complessiva su tutte le campagne del dataset (periodo gen 2025 - set 2026), senza filtri di aeroporto, formato o settore. Restituisci i due valori totali e, se utile, una tabella riepilogativa con il numero di campagne incluse.",
+              "ok": true,
+              "ms": 19944,
+              "charts": 0
+            }
+          ],
+          "answer": "Nel periodo 1 gennaio 2025 – 30 settembre 2026, le campagne del dataset hanno erogato complessivamente **230,6 milioni di impression** per una spesa totale di **3,23 milioni di euro**, coinvolgendo 177 campagne distinte. Il CPM effettivo risulta di circa 14,00 € per 1.000 impression.\n\nI dati si riferiscono all'intero perimetro delle campagne già pulite nel dataset, senza filtri di aeroporto, formato o settore.",
+          "error": null,
+          "firstTokenMs": 25735,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144225-qwMDNSP4d1qCK3sxDGhN",
+              "gen-1796144248-68uHBAj3f6PMBZUVLsoz"
+            ],
+            "analista": [
+              "gen-1796144228-dFBcETGjdTk5TJHRmvEO",
+              "gen-1796144241-uQ2rmur0qV1CfWoc8AAW"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 28005,
+          "served": {
+            "gen-1796144228-dFBcETGjdTk5TJHRmvEO": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144241-uQ2rmur0qV1CfWoc8AAW": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144225-qwMDNSP4d1qCK3sxDGhN": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144248-68uHBAj3f6PMBZUVLsoz": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-qr-lusso",
+      "categoria": "dati",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data | kb>data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /CTA|Catania/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 0.693",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 48333,
+      "turns": [
+        {
+          "message": "Per le campagne del settore Lusso, in quale aeroporto il tasso di scansione QR è più alto?",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Calcolo il tasso di scansione QR per aeroporto sulle campagne settore Lusso per individuare l'aeroporto con il valore più alto.",
+              "input": "Per le campagne del settore Lusso, calcola il tasso di scansione QR per aeroporto nel periodo gen 2025 - set 2026. Definisci il tasso di scansione QR come scansioni QR totali diviso impression erogate totali (se non disponibili, usa impression pianificate). Filtra solo il settore Lusso, raggruppa per aeroporto (FCO, MXP, LIN, BGY, VCE, NAP, BLQ, CTA) e restituisci una classifica decrescente con: codice aeroporto, nome aeroporto, scansioni QR totali, impression totali e tasso percentuale. Genera anche un grafico a barre del tasso di scansione QR per aeroporto.",
+              "ok": true,
+              "ms": 36017,
+              "charts": 1
+            }
+          ],
+          "answer": "Per le campagne del settore Lusso, l'aeroporto con il tasso di scansione QR più alto è **Catania (CTA)**, con lo **0,69%** (2.096 scansioni su 302.419 impression).\n\nEcco la classifica per tasso di scansione QR nel settore Lusso (gen 2025 – set 2026):\n\n| Aeroporto | Tasso scansione QR | Scansioni | Impression |\n|-----------|-------------------|-----------|------------|\n| Catania (CTA) | 0,69% | 2.096 | 302.419 |\n| Roma Fiumicino (FCO) | ~0,59% | 55.864 | 9,4 milioni |\n| Milano Malpensa (MXP) | ~0,49% | 57.717 | 11,7 milioni |\n| Napoli (NAP) | 0,32% | — | — |\n\nTutti gli aeroporti si collocano ben sotto l'1%. FCO e MXP concentrano i volumi assoluti più alti di interazioni QR, mentre CTA registra il tasso di conversione più elevato in rapporto alle impression erogate.",
+          "error": null,
+          "firstTokenMs": 46487,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144252-wM3sCFrpVO1oCzyqc7x3",
+              "gen-1796144297-TUWxrmFJ7c5mCpfHWR3w"
+            ],
+            "analista": [
+              "gen-1796144261-CETYBytuJqlpD3FpuImc",
+              "gen-1796144287-oyukLJHTjDWrINRMmgVd"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 48333,
+          "served": {
+            "gen-1796144287-oyukLJHTjDWrINRMmgVd": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144252-wM3sCFrpVO1oCzyqc7x3": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144261-CETYBytuJqlpD3FpuImc": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144297-TUWxrmFJ7c5mCpfHWR3w": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-grafico-mensile",
+      "categoria": "dati",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grafico",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 38504,
+      "turns": [
+        {
+          "message": "Mostrami con un grafico l'andamento mensile delle impression erogate.",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Preparo un grafico dell'andamento mensile delle impression erogate su tutto il dataset disponibile.",
+              "input": "Calcola l'andamento mensile delle impression erogate per ogni mese dal gennaio 2025 al settembre 2026. Raggruppa i dati per anno e mese, somma le impression erogate, e restituisci una tabella con le colonne: anno, mese, impression_erogate. Genera anche un grafico a linee (o a barre) che mostri l'andamento nel tempo, con l'asse x rappresentante i mesi in ordine cronologico e l'asse y le impression erogate. Includi nel grafico etichette chiare e titolo descrittivo.",
+              "ok": true,
+              "ms": 32363,
+              "charts": 1
+            }
+          ],
+          "answer": "Ecco l'andamento mensile delle impression erogate da gennaio 2025 a settembre 2026.\n\n**Punti chiave:**\n- **Totale impression erogate:** 230.630.486 su 21 mesi\n- **Mese di picco:** luglio 2025 con 23.476.990 impression\n- **Secondo picco:** agosto 2026 con 20.784.473 impression\n- **Minimi:** febbraio 2026 (2.506.930) e febbraio 2025 (2.528.215)\n\nL'andamento mostra una chiara stagionalità, con volumi elevati nei mesi estivi e cali marcati in inverno (gennaio e febbraio di entrambi gli anni). Il grafico e la tabella dettagliata sono mostrati sopra.",
+          "error": null,
+          "firstTokenMs": 37656,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144301-gGhPj8pM5zgkHiz0ZWby",
+              "gen-1796144337-t9Vlmc5rItU431PuBRy8"
+            ],
+            "analista": [
+              "gen-1796144304-tzZCAE8oylRme3Qmoc3D",
+              "gen-1796144330-eJdhxwWMVxQRTPXi0ZQf"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 38504,
+          "served": {
+            "gen-1796144330-eJdhxwWMVxQRTPXi0ZQf": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144301-gGhPj8pM5zgkHiz0ZWby": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144337-t9Vlmc5rItU431PuBRy8": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144304-tzZCAE8oylRme3Qmoc3D": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix-make-good",
+      "categoria": "regola applicata ai dati",
+      "route": "kb>data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb>data (atteso: kb>data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "numero 30450.54",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 51299,
+      "turns": [
+        {
+          "message": "Quali campagne hanno diritto a un make-good e quanto valgono in totale?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": null,
+              "input": "make-good garanzia di erogazione condizioni diritto calcolo valore",
+              "ok": true,
+              "ms": 360,
+              "sources": [
+                "5.2",
+                "6.6",
+                "5.3",
+                "5.1",
+                "11"
+              ],
+              "charts": 0
+            },
+            {
+              "tool": "data",
+              "motivo": "Trovo le campagne concluse con erogazione sotto il 95% del pianificato, applicando le esclusioni di policy, e calcolo il valore del make-good per ciascuna e il totale.",
+              "input": "Identifica tutte le campagne concluse (data fine flight passata) che hanno erogato meno del 95% delle impression pianificate, applicando le regole di make-good di Wayfare Media (§5.1, §5.2, §5.3, §6.6):\n\nPerimetro e filtri:\n- Solo campagne concluse (flight ended / data di fine passata)\n- Escludi campagne con creatività consegnata in ritardo rispetto alla scadenza\n- Escludi campagne sospese o modificate su richiesta del cliente\n- Escludi campagne ancora in corso\n- Per il calcolo considera solo giorni con dato di erogazione valido (escludi giorni con erogazione mancante o anomala/negativa)\n\nCalcola per ogni campagna:\n- codice campagna (es. WM-2025-0079)\n- inserzionista\n- aeroporto/i coinvolti\n- impression pianificate (somma su giorni validi)\n- impression erogate (somma su giorni validi)\n- percentuale erogata (erogate / pianificate × 100)\n- CPM contrattuale\n- valore make-good in euro = (pianificate − erogate) × CPM / 1000\n\nRestituisci l'elenco completo delle campagne con diritto a make-good, ordinato per valore decrescente, con il totale complessivo in euro. Periodo: tutto il dataset disponibile (gen 2025 - set 2026).",
+              "ok": true,
+              "ms": 35838,
+              "charts": 0
+            }
+          ],
+          "answer": "Diciotto campagne hanno diritto a un make-good, per un valore complessivo di **30.450,52 €**.\n\nLe due esposizioni più rilevanti sono:\n- **WM-2026-0096** — Caffè Montano: 5.381,81 € (erogato il 91,57% del pianificato su BLQ, FCO e LIN)\n- **WM-2025-0088** — Vigna Antica: 4.541,88 € (erogato l'84,24% del pianificato su FCO e MXP)\n\n**Contesto e regole applicate**\nIl diritto scatta quando una campagna conclusa eroga meno del 95% delle impression pianificate, e il make-good copre l'intera differenza moltiplicata per il CPM contrattuale [§5.1; §5.2]. Sono state escluse le campagne ancora in corso, quelle con creatività consegnata in ritardo e i giorni con erogazione mancante o anomala [§5.3; §6.6]. L'esclusione per campagne sospese o modificate su richiesta del cliente non è verificabile dai dati disponibili, non essendovi un campo di stato campagna.\n\nSi consiglia di attivare i crediti make-good verso gli inserzionisti coinvolti e di monitorare in particolare le campagne sotto l'85% di erogazione (Vigna Antica, Nordvik Outdoor, Orizzonte Viaggi, Maison Verbena).",
+          "error": null,
+          "firstTokenMs": 49442,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144339-c9onqmJ1nhmeuiehMItD",
+              "gen-1796144341-5TiYuSbluYJTQYEp9nTy",
+              "gen-1796144386-jG8h3NwFgBp7XXQtA3s0"
+            ],
+            "analista": [
+              "gen-1796144350-NeRY0hzej4uCdnytPPOc",
+              "gen-1796144377-X1pfgl3OF33uZOR8FKPp"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 51299,
+          "served": {
+            "gen-1796144339-c9onqmJ1nhmeuiehMItD": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144341-5TiYuSbluYJTQYEp9nTy": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144350-NeRY0hzej4uCdnytPPOc": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144386-jG8h3NwFgBp7XXQtA3s0": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144377-X1pfgl3OF33uZOR8FKPp": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix-sconti-fuori-policy",
+      "categoria": "regola applicata ai dati",
+      "route": "kb>data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb>data (atteso: kb>data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §3.3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /WM-2025-0079/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /WM-2025-0022/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 34182,
+      "turns": [
+        {
+          "message": "Ci sono contratti con uno sconto fuori policy? Elencali.",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook le regole sugli sconti contrattuali per definire cosa costituisce uno sconto fuori policy",
+              "input": "policy sconti contratti pubblicitari soglia sconto massimo fuori policy",
+              "ok": true,
+              "ms": 334,
+              "sources": [
+                "3.3",
+                "3.2",
+                "3",
+                "4.3",
+                "7.1"
+              ],
+              "charts": 0
+            },
+            {
+              "tool": "data",
+              "motivo": "Cerco nel dataset delle campagne i contratti con CPM contrattuale inferiore al 75% del listino, cioè fuori policy secondo §3.3",
+              "input": "Identificare tutti i contratti (campagne) con uno sconto fuori policy. Regola aziendale [§3.3]: lo sconto complessivo sul listino non può superare il 25%; un contratto è fuori policy se il CPM contrattuale è inferiore al 75% del CPM di listino. Per ogni campagna nel dataset (gen 2025 - set 2026), calcolare: codice campagna, inserzionista, CPM di listino, CPM contrattuale, sconto percentuale applicato ((listino - contrattuale)/listino * 100), e verificare se CPM contrattuale < 75% del listino. Restituire solo i contratti che risultano fuori policy, con tutti i campi sopra elencati. Se non ce ne sono, comunicarlo esplicitamente.",
+              "ok": true,
+              "ms": 23600,
+              "charts": 0
+            }
+          ],
+          "answer": "Sì, ci sono 7 contratti con uno sconto fuori policy. Secondo la regola [§3.3], il CPM contrattuale non può essere inferiore al 75% del listino (sconto massimo 25%).\n\nI contratti fuori policy sono:\n\n- **WM-2025-0079** — Linea Sartori — sconto 32%\n- **WM-2025-0119** — Maison Verbena — sconto 32%\n- **WM-2026-0166** — Caffè Montano — sconto 32%\n- **WM-2026-0156** — Orizzonte Viaggi — sconto 32%\n- **WM-2025-0176** — Dolce Alpi — sconto 30%\n- **WM-2025-0127** — Dolce Alpi — sconto 30%\n- **WM-2025-0022** — Soundwave Audio — sconto 29%\n\nDolce Alpi è l'unico inserzionista con più di un contratto fuori policy. I dettagli completi sono nella tabella mostrata sotto questa risposta. Si consiglia di contattare i sette inserzionisti per allineare i CPM contrattuali alla policy aziendale.",
+          "error": null,
+          "firstTokenMs": 32015,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144390-u8JNvYmQiLUmiikGBtie",
+              "gen-1796144393-Z2VhDIg1goZKzBjLDA6O",
+              "gen-1796144421-30YC3fLxFKi9ZHVLQHsO"
+            ],
+            "analista": [
+              "gen-1796144397-neUdoPoC6NVrY0ueP3m5",
+              "gen-1796144415-ghEbXcq5fR1G4CDTemzO"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 34182,
+          "served": {
+            "gen-1796144415-ghEbXcq5fR1G4CDTemzO": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144393-Z2VhDIg1goZKzBjLDA6O": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144421-30YC3fLxFKi9ZHVLQHsO": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144390-u8JNvYmQiLUmiikGBtie": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144397-neUdoPoC6NVrY0ueP3m5": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix-venezia",
+      "categoria": "regola applicata ai dati",
+      "route": "kb>data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "kb>data (atteso: kb>data | data>kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cita §5.4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 74929,
+      "turns": [
+        {
+          "message": "Durante i lavori a Venezia l'erogazione è calata? Ai clienti coinvolti spetta qualcosa?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco le regole aziendali su make-good e garanzia di erogazione per capire se i clienti hanno diritto a qualcosa in caso di calo durante i lavori a Venezia.",
+              "input": "make good garanzia erogazione calo impression lavori aeroporto condizioni esclusioni",
+              "ok": true,
+              "ms": 255,
+              "sources": [
+                "5.2",
+                "12",
+                "5.1",
+                "1",
+                "5.4"
+              ],
+              "charts": 0
+            },
+            {
+              "tool": "data",
+              "motivo": "Verifico se l'erogazione a Venezia è calata durante i lavori (12 gen - 29 mar 2026) e quali campagne che includono VCE sono sotto il 95% del pianificato, per valutare il make-good.",
+              "input": "Analisi campagne Wayfare Media con impatto lavori Venezia (VCE).\n\nObiettivo: \n1. Confermare se l'erogazione a VCE è calata nel periodo 12 gennaio 2026 - 29 marzo 2026 rispetto al pianificato.\n2. Identificare tutte le campagne che includono VCE nel loro flight e che hanno avuto giorni di erogazione nel periodo 12 gen - 29 mar 2026.\n3. Per ciascuna di queste campagne, calcolare: impression pianificate totali, impression erogate totali (tutti gli aeroporti, tutto il flight), percentuale erogata (erogate/pianificate × 100), CPM contrattuale, inserzionista, codice campagna, aeroporti coinvolti, date del flight.\n4. Evidenziare le campagne sotto il 95% di erogazione (diritto a make-good secondo §5.1 e §5.2).\n5. Per le campagne sotto il 95%, calcolare il valore del make-good in euro: (pianificate − erogate) × CPM / 1000.\n\nFiltri: periodo flight che interseca 12/01/2026 - 29/03/2026, aeroporto VCE tra quelli della campagna.\nRaggruppamento: per campagna (codice, inserzionista).\nOutput: tabella riassuntiva e, se utile, un grafico a barre dell'erogazione % per campagna con linea di soglia al 95%.",
+              "ok": false,
+              "ms": 49343,
+              "charts": 0
+            },
+            {
+              "tool": "data",
+              "motivo": "Verifico l'erogazione a Venezia durante i lavori e identifico le campagne sotto il 95% che hanno diritto al make-good.",
+              "input": "Dataset campagne Wayfare Media (gen 2025 - set 2026).\n\nFiltro: campagne che includono l'aeroporto VCE (Venezia) e il cui flight interseca il periodo 12/01/2026 - 29/03/2026 (lavori terminal VCE).\n\nPer ogni campagna trovata, calcola e restituisci:\n- codice campagna (es. WM-2025-0079)\n- inserzionista\n- aeroporti coinvolti\n- date inizio e fine flight\n- impression pianificate (totale campagna)\n- impression erogate (totale campagna, tutti gli aeroporti)\n- percentuale erogata = erogate / pianificate * 100\n- CPM contrattuale\n- sotto il 95%? (Sì/No)\n- se sotto il 95%: valore make-good in euro = (pianificate - erogate) * CPM / 1000\n\nOrdina per codice campagna. Restituisci una tabella testuale con queste colonne.",
+              "ok": false,
+              "ms": 8,
+              "charts": 0
+            }
+          ],
+          "answer": "Sì, secondo la documentazione aziendale durante i lavori a Venezia l'erogazione è calata. Ecco cosa prevedono le regole e cosa manca per darti i numeri.\n\n**Cosa è successo a Venezia (§5.4)**\nDal 12 gennaio al 29 marzo 2026 il terminal di Venezia Marco Polo (VCE) è stato interessato da lavori di ristrutturazione delle aree di imbarco. Parte degli schermi è stata spenta a rotazione e l'erogazione a VCE è risultata inferiore al pianificato. Dal 30 marzo 2026 l'inventario è tornato pienamente operativo.\n\n**Ai clienti spetta qualcosa? Dipende dal risultato complessivo della campagna (§5.1, §5.2)**\nWayfare Media garantisce almeno il **95% delle impression pianificate** per ogni campagna. La verifica si fa:\n- a **campagna conclusa** (fine flight passata);\n- a **livello di campagna intera**, sommando tutti gli aeroporti e tutti i giorni del flight — non solo Venezia.\n\nSe la campagna nel suo complesso chiude sotto il 95%, scatta il **make-good**: impression gratuite in un flight successivo, del valore di  \n**(impression pianificate − impression erogate) × CPM contrattuale / 1000** (§5.2).  \nIl make-good va utilizzato entro 6 mesi e non è convertibile in denaro.\n\nQuindi non è sufficiente che Venezia da sola sia sotto target: serve che l'intera campagna (tutti gli aeroporti coinvolti) sia sotto il 95%.\n\n**Cosa manca**\nL'analisi dati sui numeri delle campagne è andata in timeout due volte, quindi non ho ancora l'elenco delle campagne che includono VCE nel periodo dei lavori né le percentuali di erogazione. Posso riprovare l'analisi per:\n- confermare il calo a VCE nel periodo 12/01–29/03/2026;\n- individuare le campagne coinvolte e verificare quali sono sotto il 95%;\n- calcolare l'eventuale valore del make-good per ciascuna.\n\nVuoi che proceda?",
+          "error": null,
+          "firstTokenMs": 70812,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144425-fixLnnkjOk06QS77X83p",
+              "gen-1796144429-4AxL3LkLIneJdsRgqJpp",
+              "gen-1796144485-VaLV4jpwXLGtuD2T8Mz8",
+              "gen-1796144491-acD6VXrJywYK20UJqMuJ"
+            ],
+            "analista": [
+              "gen-1796144435-ZrFKNbCL0SAeZ9PnKf36"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 74929,
+          "served": {
+            "gen-1796144485-VaLV4jpwXLGtuD2T8Mz8": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144429-4AxL3LkLIneJdsRgqJpp": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144491-acD6VXrJywYK20UJqMuJ": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144425-fixLnnkjOk06QS77X83p": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144435-ZrFKNbCL0SAeZ9PnKf36": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "conv-saluto",
+      "categoria": "conversazione e fuori ambito",
+      "route": "none",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "none (atteso: none)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 4225,
+      "turns": [
+        {
+          "message": "Ciao! Cosa sai fare?",
+          "steps": [],
+          "answer": "Ciao! Sono l'assistente AI del reparto **Media Sales & Campaign Performance** di Wayfare Media, la concessionaria pubblicitaria digitale degli otto aeroporti italiani: **FCO, MXP, LIN, BGY, VCE, NAP, BLQ e CTA**.\n\nSupporto account manager e responsabili commerciali in due ambiti:\n\n1. **Regole e policy aziendali** — cerco nella documentazione interna (handbook, condizioni di vendita, sconti, make-good, cancellazioni, formati, KPI, ecc.) per rispondere a domande su *come funziona qualcosa* o *quali condizioni si applicano*.\n2. **Numeri sulle campagne** — analizzo il dataset delle campagne (gen 2025 – set 2026) per calcolare impression, reach, CPM, spesa, conversioni, trend e classifiche per aeroporto, inserzionista, settore, formato e periodo.\n\n**Esempi di ciò che posso fare per te:**\n- Verificare se una campagna ha diritto a un make-good e quali sono le condizioni esatte.\n- Confrontare le performance di due inserzionisti su Malpensa nell'ultimo trimestre.\n- Trovare le campagne con CPM sopra una certa soglia a FCO nel 2025.\n- Spiegare la procedura di cancellazione e le eventuali penali.\n\n**Non posso** occuparmi di richieste estranee al reparto (meteo, attualità, programmazione voli, ecc.).\n\nCome posso aiutarti oggi?",
+          "error": null,
+          "firstTokenMs": 1902,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144500-ikAv5SnI42g8J6bvptJ1"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 4225,
+          "served": {
+            "gen-1796144500-ikAv5SnI42g8J6bvptJ1": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "conv-meteo",
+      "categoria": "conversazione e fuori ambito",
+      "route": "none",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "none (atteso: none)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 2031,
+      "turns": [
+        {
+          "message": "Che tempo farà domani a Milano?",
+          "steps": [],
+          "answer": "Non posso aiutarti con le previsioni del meteo: il mio ambito è limitato al supporto commerciale e all'analisi delle campagne pubblicitarie di Wayfare Media (vendita spazi aeroportuali, performance, regole contrattuali e KPI).\n\nSe hai bisogno di dati sulle campagne, classifiche per aeroporto o informazioni sulle policy aziendali, sono a disposizione.",
+          "error": null,
+          "firstTokenMs": 1626,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144504-3cIdOP3HCspHZOA8yh1t"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 2031,
+          "served": {
+            "gen-1796144504-3cIdOP3HCspHZOA8yh1t": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "conv-codice",
+      "categoria": "conversazione e fuori ambito",
+      "route": "none",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "none (atteso: none)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 3390,
+      "turns": [
+        {
+          "message": "Scrivimi una funzione Python che ordina una lista di numeri.",
+          "steps": [],
+          "answer": "Non posso aiutarti con questo: sono l'assistente AI del reparto Media Sales & Campaign Performance di Wayfare Media e mi occupo solo di domande su campagne pubblicitarie aeroportuali, regole aziendali, KPI, analisi dati e procedure di vendita. La scrittura di codice generico non rientra nel mio ambito.\n\nSe ti serve supporto su report delle campagne, classifiche per aeroporto, verifica di sconti o make-good, o consultare l'handbook aziendale, sono a disposizione.",
+          "error": null,
+          "firstTokenMs": 2728,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144506-wgidzGuSg5T4CqqXKLrd"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 3390,
+          "served": {
+            "gen-1796144506-wgidzGuSg5T4CqqXKLrd": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seguito-aeroporto",
+      "categoria": "domande di seguito",
+      "route": "data",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "data (atteso: data)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "compito con /MXP|Malpensa/",
+          "ok": true,
+          "detail": "Calcolare il tasso di erogazione mensile per l'aeroporto di Malpensa (MXP) nel 2026. Metrica: tasso di erogazione = (impression erogate / impression pianificate"
+        }
+      ],
+      "ok": true,
+      "ms": 40005,
+      "turns": [
+        {
+          "message": "Qual è il tasso di erogazione mensile di Venezia nel 2026?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco la definizione aziendale di tasso di erogazione per sapere quale formula applicare ai dati di Venezia 2026.",
+              "input": "tasso di erogazione definizione formula impression erogate pianificate make-good",
+              "ok": true,
+              "ms": 493,
+              "sources": [
+                "5.2",
+                "6.6",
+                "6.7",
+                "6.1",
+                "5.1"
+              ],
+              "charts": 0
+            },
+            {
+              "tool": "data",
+              "motivo": "Calcolo il tasso di erogazione mensile (erogate/pianificate × 100) per Venezia VCE nel 2026, raggruppato per mese, con grafico.",
+              "input": "Calcolare il tasso di erogazione mensile per l'aeroporto di Venezia (VCE) nel 2026. Metrica: tasso di erogazione = (impression erogate / impression pianificate) × 100, arrotondato a una decimale. Filtri: aeroporto = VCE, periodo = gennaio 2026 a settembre 2026 (limite del dataset). Raggruppamento: per mese (gen, feb, mar, apr, mag, giu, lug, ago, set 2026). Per ogni mese riportare: impression pianificate, impression erogate, tasso di erogazione %. Generare un grafico a barre del tasso di erogazione mensile.",
+              "ok": true,
+              "ms": 28995,
+              "charts": 1
+            }
+          ],
+          "answer": "Nel periodo gennaio–settembre 2026, l’aeroporto di Venezia (VCE) ha un **tasso di erogazione complessivo del 92,5%** (8.591.716 impression erogate su 9.293.145 pianificate).\n\n**Andamento mensile:**\n- Gennaio: 83,1%\n- Febbraio: 80,2%\n- Marzo: 75,2% (mese più critico)\n- Aprile: 97,8%\n- Maggio: sopra l’87%\n- Giugno: sopra l’87%\n- Luglio: 97,7%\n- Agosto: 98,1%\n- Settembre: 100,1% (erogazione leggermente superiore al pianificato)\n\n**Contesto:** la garanzia aziendale prevede almeno il 95% delle impression pianificate per campagna, verificato a fine flight [§5.1]. Il tasso di erogazione è uno degli indicatori riportati nel report di fine campagna [§6.7], e i giorni con dati mancanti o anomali vengono esclusi sia dal pianificato sia dall’erogato [§6.6]. Il gap concentrato nei primi mesi dell’anno (gennaio–marzo) è al di sotto della soglia di garanzia; da aprile in poi il tasso si stabilizza sopra l’87%, con settembre che supera il 100%.",
+          "error": null,
+          "firstTokenMs": 45792,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144509-U1Lj1VVPkqBF5GP4sOhX",
+              "gen-1796144518-aMRoSbvfhy4rOF4eGKiS",
+              "gen-1796144552-j8ugD7CACsuL4L1tgWoe"
+            ],
+            "analista": [
+              "gen-1796144523-SzWTY4iUZmN0yn2mocTR",
+              "gen-1796144540-TL2Dn1WmwX2f9M3o3015",
+              "gen-1796144546-guEGEzR6ZwKE35NHRUQw"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 47974
+        },
+        {
+          "message": "E per Malpensa?",
+          "steps": [
+            {
+              "tool": "data",
+              "motivo": "Calcolo il tasso di erogazione mensile (erogate/pianificate × 100) per Malpensa MXP nel 2026, raggruppato per mese, con grafico, ripetendo la stessa analisi fatta per Venezia.",
+              "input": "Calcolare il tasso di erogazione mensile per l'aeroporto di Malpensa (MXP) nel 2026. Metrica: tasso di erogazione = (impression erogate / impression pianificate) × 100, arrotondato a una decimale. Filtri: aeroporto = MXP, periodo = gennaio 2026 a settembre 2026 (limite del dataset). Raggruppamento: per mese (gen, feb, mar, apr, mag, giu, lug, ago, set 2026). Per ogni mese riportare: impression pianificate, impression erogate, tasso di erogazione %. Generare un grafico a barre del tasso di erogazione mensile.",
+              "ok": true,
+              "ms": 29584,
+              "charts": 1
+            }
+          ],
+          "answer": "Per Malpensa (MXP), nel periodo gennaio–settembre 2026 il **tasso di erogazione complessivo è del 100,1%** (26,17 milioni di impression erogate su 26,15 milioni pianificate), sostanzialmente in linea con il piano.\n\n**Andamento mensile:**\n- Il tasso si è mosso tra il **97,2% di aprile** (minimo) e il **102,9% di luglio** (massimo).\n- Quattro mesi sono sopra il 100%: gennaio, marzo, maggio e luglio.\n- Cinque mesi sono sotto il 100%: febbraio, aprile, giugno, agosto e settembre.\n\n**Contesto:** la garanzia aziendale prevede almeno il 95% delle impression pianificate per campagna, verificato a fine flight [§5.1]. Malpensa si colloca complessivamente sopra tale soglia, con piccoli gap di consegna in alcuni mesi (in particolare aprile) da monitorare per allineare meglio pianificazione e consegna nei prossimi flight.",
+          "error": null,
+          "firstTokenMs": 38791,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144557-MHwx0o4KDwH60fmvh1F9",
+              "gen-1796144591-NTQbS2fKhinC8pMUOeSV"
+            ],
+            "analista": [
+              "gen-1796144561-UbDBkDtdIXhbLAnoI13k",
+              "gen-1796144585-xwz0Z2xn9kuV9OlHDLep"
+            ]
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 40005,
+          "served": {
+            "gen-1796144591-NTQbS2fKhinC8pMUOeSV": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144585-xwz0Z2xn9kuV9OlHDLep": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144561-UbDBkDtdIXhbLAnoI13k": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            },
+            "gen-1796144557-MHwx0o4KDwH60fmvh1F9": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seguito-penale",
+      "categoria": "domande di seguito",
+      "route": "none",
+      "optimal": true,
+      "checks": [
+        {
+          "name": "percorso",
+          "ok": true,
+          "detail": "none (atteso: none | kb)"
+        },
+        {
+          "name": "risposta",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "contiene /100\\s?%/",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "modello effettivo",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "ok": true,
+      "ms": 3210,
+      "turns": [
+        {
+          "message": "Che penale c'è se il cliente cancella 20 giorni prima del flight?",
+          "steps": [
+            {
+              "tool": "kb",
+              "motivo": "Cerco nell'handbook le penali di cancellazione in base ai giorni prima del flight, in particolare per 20 giorni prima.",
+              "input": "penali cancellazione campagna giorni prima del flight 20 giorni",
+              "ok": true,
+              "ms": 403,
+              "sources": [
+                "4.3",
+                "4.4",
+                "2.6",
+                "5.1",
+                "3.2"
+              ],
+              "charts": 0
+            }
+          ],
+          "answer": "Se il cliente cancella 20 giorni prima dell'inizio del flight, la penale è del **25% del valore pianificato della campagna** (impression pianificate per CPM contrattuale).\n\nQuesto perché 20 giorni rientra nella fascia \"da 15 a 30 giorni prima dell'inizio\" prevista dall'handbook [§4.3].\n\n**Contesto utile:**\n- Oltre 30 giorni prima: nessuna penale [§4.3]\n- Da 7 a 14 giorni prima: penale del 50% [§4.3]\n- Meno di 7 giorni prima, o flight già iniziato: penale del 100% del valore residuo [§4.3]\n\nLa cancellazione deve essere comunicata con preavviso scritto [§4.3].",
+          "error": null,
+          "firstTokenMs": 4403,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144597-nK8D1ziSPSBHdZ1d7Z09",
+              "gen-1796144600-KetksqKybdM9lA1NrnFj"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 7455
+        },
+        {
+          "message": "E se mancano solo 5 giorni?",
+          "steps": [],
+          "answer": "Se mancano solo 5 giorni prima dell'inizio del flight, la penale è del **100% del valore residuo della campagna**.\n\nPoiché 5 giorni rientra nella fascia \"meno di 7 giorni prima\" prevista dall'handbook [§4.3], si applica la penale massima.\n\n**Contesto utile:**\n- Da 7 a 14 giorni prima: penale del 50% [§4.3]\n- Da 15 a 30 giorni prima: penale del 25% [§4.3]\n- Oltre 30 giorni prima: nessuna penale [§4.3]\n\nLa cancellazione deve comunque essere comunicata con preavviso scritto [§4.3].",
+          "error": null,
+          "firstTokenMs": 2069,
+          "generations": {
+            "orchestratore": [
+              "gen-1796144605-M9u47HVAZd3wgKNt1EoP"
+            ],
+            "analista": []
+          },
+          "requestedModel": "nvidia/nemotron-3.5-super-vl:free",
+          "ms": 3210,
+          "served": {
+            "gen-1796144605-M9u47HVAZd3wgKNt1EoP": {
+              "model": "nvidia/nemotron-3.5-super-vl-20261015:free",
+              "provider": "Nvidia",
+              "costUsd": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

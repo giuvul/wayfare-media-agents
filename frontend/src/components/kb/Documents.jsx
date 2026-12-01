@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "../../api.js";
+import { useDemo } from "../../demo.js";
 import { formatDate } from "../../format.js";
 import { navigate } from "../../router.js";
 import DocumentView from "../DocumentView.jsx";
@@ -44,6 +45,7 @@ function NewDocument({ onCreated, onCancel }) {
 }
 
 export default function Documents({ selected, onChanged }) {
+  const { enabled: readOnly } = useDemo();
   const [docs, setDocs] = useState(null);
   const [loaded, setLoaded] = useState({ id: null, doc: null });
   const [modeFor, setModeFor] = useState({ id: null, mode: "view" }); // view | edit | new
@@ -113,9 +115,11 @@ export default function Documents({ selected, onChanged }) {
   return (
     <div className="split">
       <aside className="split-list">
-        <button type="button" className="btn btn-ghost btn-block" onClick={() => { setMode("new"); setState({}); }}>
-          <IconPlus size={16} /> Nuovo documento
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => { setMode("new"); setState({}); }}>
+            <IconPlus size={16} /> Nuovo documento
+          </button>
+        )}
         {docs === null && <p className="muted small">Caricamento…</p>}
         <ul className="doc-list">
           {docs?.map((d) => (
@@ -158,10 +162,10 @@ export default function Documents({ selected, onChanged }) {
                 <span className="muted small">{doc.id} · {doc.sections.length} sezioni</span>
               </div>
               <div className="spacer" />
-              {doc.editable && (
+              {doc.editable && !readOnly && (
                 <button type="button" className="btn btn-ghost" onClick={startEdit}><IconEdit size={15} /> Modifica</button>
               )}
-              <button type="button" className="btn btn-ghost btn-danger-text" onClick={remove}><IconTrash size={15} /> Elimina</button>
+              {!readOnly && <button type="button" className="btn btn-ghost btn-danger-text" onClick={remove}><IconTrash size={15} /> Elimina</button>}
             </div>
             <div className="card-body doc-scroll">
               <DocumentView doc={doc} />

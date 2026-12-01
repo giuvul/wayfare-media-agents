@@ -19,6 +19,7 @@ pensate soprattutto per questo.
 | Bene | Dove sta | Perché conta |
 |---|---|---|
 | Chiave OpenRouter | `.env` o SQLite (`storage/app.db`, permessi `0600`), usata solo dal back end | Chi la ottiene spende sul conto dell'azienda |
+| Credito OpenRouter | conto OpenRouter | Online, ogni domanda di un visitatore o di un bot costa |
 | Token interno | `.env` | Dà accesso diretto al data agent e al proxy LLM del back end |
 | Documenti e dataset | volumi `kb` e `dataset` | Nello scenario reale sono contratti e dati commerciali riservati |
 | Conversazioni | SQLite | Possono contenere informazioni sui clienti |
@@ -37,6 +38,7 @@ pensate soprattutto per questo.
 | **Chiamate dirette al data agent** | Un servizio sulla rete interna chiama `/analyze` saltando il back end | Data agent non pubblicato fuori dalla rete di Docker; token `X-Internal-Token` confrontato a tempo costante | `data_agent/app/main.py`, `test_api.py` |
 | **Abuso del proxy LLM** | Chi ha il token interno usa il proxy per chiamare OpenRouter | Proxy fuori da `/api` (nginx non lo pubblica), token confrontato a tempo costante, solo chat e catalogo dei modelli (non la gestione delle chiavi), rate limit di 120 richieste al minuto. Con il token si può spendere credito, ma la chiave non esce mai | `backend/src/routes/llmProxy.js`, `llmProxy.test.js` |
 | **Abuso dell'API** | Raffiche di richieste che consumano credito o bloccano il server | Rate limit generale (600 al minuto) e sulla chat (20 al minuto); una sola risposta alla volta per conversazione; al massimo 6 chiamate al modello per domanda; dimensione delle richieste limitata | `backend/src/app.js`, `routes/chat.js` |
+| **Consumo del credito nella demo pubblica** | Bot o visitatori che fanno domande a raffica, cambiano il modello con uno costoso o rigenerano la pulizia e gli embedding | `DEMO_MODE`: tutto in sola lettura tranne la chat; domande limitate per visitatore e al giorno; budget giornaliero letto dal consumo della chiave su OpenRouter; Turnstile con pass firmato prima della chat. Fuori dall'app: chiave dedicata con limite di credito, senza ricarica automatica | `backend/src/demo.js`, `demo.test.js` |
 | **Input malformati** | Parametri inattesi, id con percorsi (`../`), corpi enormi | Validazione con zod nel back end e pydantic nel data agent; id controllati con espressioni regolari; nomi dei file temporanei casuali | `routes/`, `errors.test.js`, `app.test.js` |
 | **Informazioni negli errori** | Stack trace o messaggi interni delle librerie mostrati all'utente | Gli errori 5xx vanno solo nei log; all'utente arriva un messaggio in italiano senza dettagli interni | `backend/src/errors.js` |
 | **Attacchi lato browser** | Clickjacking, script iniettati nelle risposte in Markdown | CSP con `frame-ancestors 'none'`, intestazioni di sicurezza su ogni pagina; Markdown reso senza HTML grezzo | `frontend/docker/security-headers.inc` |
@@ -64,7 +66,11 @@ tra istruzioni e contenuti recuperati, controlli sui documenti caricati e permes
 ## 5. Limiti noti
 
 - **Nessuna autenticazione.** Chiunque raggiunga l'interfaccia può cambiare la chiave, modificare documenti e dati
-  e leggere tutte le conversazioni. Per questo l'interfaccia è esposta solo su `127.0.0.1`.
+  e leggere tutte le conversazioni. Per questo l'interfaccia è esposta solo su `127.0.0.1`; online va attivata la
+  demo pubblica (`DEMO_MODE`), che toglie tutte queste possibilità.
+- **Limiti della demo in memoria.** I contatori di domande ripartono a ogni riavvio, e il limite per visitatore si
+  basa sull'IP, che chi usa molti indirizzi può cambiare. Per questo restano il limite giornaliero totale, il
+  budget e, soprattutto, il limite di credito della chiave su OpenRouter.
 - **Sandbox a livello di processo.** Il processo figlio gira con lo stesso utente del data agent e ne condivide la
   rete. La policy blocca file e rete dal codice generato, ma non è un isolamento del sistema operativo come una
   microVM o un container per esecuzione. Una falla nella policy darebbe accesso a ciò che vede il data agent:
@@ -82,8 +88,8 @@ manager al posto del `.env`, audit log e regole di conservazione delle conversaz
 
 - `npm test` nel back end e `pytest` nel data agent: oltre 100 test, tra cui i casi di sicurezza della sandbox (import
   vietati, lettura dell'ambiente, nomi speciali, unpickler ristretto), il token interno, il proxy LLM (chiave
-  aggiunta solo dal back end, richieste senza token rifiutate), la verifica della chiave prima del salvataggio e
-  gli errori senza dettagli interni.
+  aggiunta solo dal back end, richieste senza token rifiutate), la demo pubblica (sola lettura, limiti, budget,
+  pass di Turnstile), la verifica della chiave prima del salvataggio e gli errori senza dettagli interni.
 - In Docker, che il data agent non abbia la chiave né internet:
   `docker compose exec data-agent env | grep OPENROUTER` (valore vuoto) e
   `docker compose exec data-agent python -c "import urllib.request; urllib.request.urlopen('https://openrouter.ai', timeout=5)"` (errore).

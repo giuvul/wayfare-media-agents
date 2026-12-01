@@ -50,6 +50,10 @@ test("il modello servito coincide con quello scelto anche con il suffisso di ver
   assert.ok(sameModel("anthropic/claude-haiku-5.5-20261015", "anthropic/claude-haiku-5.5"));
   assert.ok(sameModel("deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash"));
   assert.ok(!sameModel("openai/gpt-oss-120b", "anthropic/claude-haiku-5.5"));
+  // variante dopo la versione, come restituita da OpenRouter per i modelli gratuiti
+  assert.ok(sameModel("nvidia/nemotron-3.5-super-vl-20261015:free", "nvidia/nemotron-3.5-super-vl:free"));
+  assert.ok(!sameModel("nvidia/nemotron-3.5-super-vl-20261015", "nvidia/nemotron-3.5-super-vl:free"));
+  assert.ok(!sameModel("nvidia/nemotron-3.5-super-vl-20261015:free", "nvidia/nemotron-3.5-super-vl"));
 });
 
 test("GET /api/generations valida gli id", async () => {

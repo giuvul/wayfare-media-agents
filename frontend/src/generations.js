@@ -3,7 +3,13 @@
 export const ROLE_LABEL = { orchestratore: "Orchestratore", analista: "Analista dati" };
 
 /** true se il modello servito è quello scelto (OpenRouter può aggiungere la versione: "...-20260910"). */
-export const sameModel = (served, requested) => served === requested || served.startsWith(`${requested}-`);
+export const sameModel = (served, requested) => {
+  // la variante (":free", ":nitro", ...) va dopo la versione: "vendor/modello-20261015:free"
+  const split = (id) => /^(.*?)(:[\w-]+)?$/.exec(id).slice(1);
+  const [servedBase, servedVariant = ""] = split(served);
+  const [base, variant = ""] = split(requested);
+  return servedVariant === variant && (servedBase === base || servedBase.startsWith(`${base}-`));
+};
 
 export const generationIds = (generations) => [...new Set(Object.values(generations ?? {}).flat())];
 

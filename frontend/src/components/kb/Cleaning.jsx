@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { api } from "../../api.js";
+import { useDemo } from "../../demo.js";
 import { formatCell } from "../../format.js";
 import { IconSpark } from "../Icons.jsx";
 import QualityTable from "./QualityTable.jsx";
@@ -9,6 +10,7 @@ import { describeSource, useCleaningStatus } from "./useCleaningStatus.js";
 export default function Cleaning() {
   const { status, busy, reload } = useCleaningStatus();
   const [error, setError] = useState(null);
+  const { enabled: readOnly } = useDemo();
 
   const regenerate = async () => {
     if (!window.confirm("Rigenerare la pulizia con l'AI? Servono alcune chiamate al modello; finché non termina le analisi usano la versione attuale.")) return;
@@ -45,10 +47,10 @@ export default function Cleaning() {
             <h2 className="card-title">Codice di pulizia</h2>
             <span className="muted small">Scritto dall'AI a partire da dizionario e analisi della qualità, eseguito in sandbox · {describeSource(status.fonte)}</span>
           </div>
-          <button type="button" className="btn btn-ghost" onClick={regenerate} disabled={busy}
+          {!readOnly && <button type="button" className="btn btn-ghost" onClick={regenerate} disabled={busy}
             title="L'AI riscrive il codice da zero; viene accettato solo se supera i controlli">
             {busy ? <><span className="spinner spinner-sm" /> In corso…</> : <><IconSpark size={15} /> Rigenera con l'AI</>}
-          </button>
+          </button>}
         </div>
         {error && <p className="notice notice-error pad-x">{error}</p>}
         <div className="card-body">

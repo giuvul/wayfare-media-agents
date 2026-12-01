@@ -49,7 +49,18 @@ const schema = z.object({
   CHAT_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
   CHAT_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(20),
   AGENT_MAX_MODEL_CALLS: z.coerce.number().int().min(2).max(15).default(6),
+  // demo pubblica (vedi src/demo.js): sola lettura, limiti di domande e budget giornaliero
+  DEMO_MODE: z.enum(["true", "false", "1", "0", ""]).default("false").transform((v) => v === "true" || v === "1"),
+  DEMO_QUESTIONS_PER_VISITOR: z.coerce.number().int().positive().default(15),
+  DEMO_QUESTIONS_PER_DAY: z.coerce.number().int().positive().default(300),
+  DEMO_DAILY_BUDGET_USD: z.coerce.number().min(0).default(1), // 0 = nessun controllo sul budget
+  // Cloudflare Turnstile (anti-bot): attivo solo se ci sono entrambe le chiavi
+  TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+}).refine((c) => Boolean(c.TURNSTILE_SITE_KEY) === Boolean(c.TURNSTILE_SECRET_KEY), {
+  message: "servono entrambe le chiavi di Turnstile (TURNSTILE_SITE_KEY e TURNSTILE_SECRET_KEY) o nessuna",
+  path: ["TURNSTILE_SECRET_KEY"],
 });
 
 export function loadConfig(env = process.env) {

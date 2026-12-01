@@ -125,6 +125,26 @@ I container girano come utenti non privilegiati, con filesystem in sola lettura,
 `chroma`). Il data agent sta su una rete interna senza uscita verso internet e non riceve la chiave OpenRouter.
 Per ripartire da zero: `docker compose down -v`.
 
+### Online, come demo pubblica
+
+L'app non ha login: online va pubblicata in modalità demo, che protegge il credito OpenRouter con più livelli.
+
+1. **Modello gratuito**: `LLM_MODEL=nvidia/nemotron-3.5-super-vl:free` supera tutti i 20 casi della
+   [valutazione](eval/README.md#demo-pubblica-nemotron-35-super-gratuito) senza costi; come riserva
+   `nvidia/nemotron-3.5-lightning:free`.
+2. **Chiave dedicata con limite di credito** su OpenRouter (per esempio 5 $, senza ricarica automatica): è il tetto
+   che nessun bot può superare.
+3. **`DEMO_MODE=true`** nel `.env`: tutto in sola lettura tranne la chat, ogni visitatore vede solo le proprie
+   conversazioni, domande limitate per visitatore e al giorno, chat ferma oltre il budget giornaliero
+   (`DEMO_QUESTIONS_PER_VISITOR`, `DEMO_QUESTIONS_PER_DAY`, `DEMO_DAILY_BUDGET_USD`).
+4. **Cloudflare Turnstile** (gratuito): crea un widget su Cloudflare e metti `TURNSTILE_SITE_KEY` e
+   `TURNSTILE_SECRET_KEY` nel `.env`. Prima della chat il browser supera una verifica anti-bot, di solito invisibile.
+5. **Indirizzo pubblico**: `FRONTEND_ORIGIN_DOCKER` con il dominio del sito e `TRUST_PROXY_DOCKER` con il numero di
+   proxy davanti al back end (2 con Cloudflare Tunnel: il connettore `cloudflared` e nginx), così i limiti per visitatore leggono
+   l'IP vero.
+
+I dettagli sono in [docs/architettura.md](docs/architettura.md#online-demo-pubblica-backendsrcdemojs).
+
 ## Avvio in locale, senza Docker
 
 Prerequisiti: Node.js 24 (`.nvmrc`), Python 3.13 (`.python-version`), Docker (per ChromaDB), una chiave
@@ -206,8 +226,10 @@ In breve qui sotto; minacce, difese e limiti sono descritti per esteso in [docs/
   richieste, rate limit generale e più stretto sulla chat, helmet, CORS ristretto, errori verso l'utente in
   italiano senza dettagli interni.
 - **Modelli locali**: revisione fissata e SHA-256 verificato al download; a runtime nessun accesso a Hugging Face.
-- **Limite noto**: non c'è autenticazione degli utenti. L'applicazione è pensata per uso locale o su una rete
-  interna; un deployment pubblico richiederebbe un livello di autenticazione davanti al back end.
+- **Demo pubblica**: online l'app gira in sola lettura, con limiti di domande, budget giornaliero e verifica
+  anti-bot (Cloudflare Turnstile); vedi [Online, come demo pubblica](#online-come-demo-pubblica).
+- **Limite noto**: non c'è autenticazione degli utenti. Fuori dalla modalità demo l'applicazione è pensata per uso
+  locale o su una rete interna.
 
 ## Dati
 

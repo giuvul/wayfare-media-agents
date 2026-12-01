@@ -40,6 +40,7 @@ services:
     env_file: .env
     environment:
       OPENROUTER_API_KEY: "" # prevale sul valore del .env: la chiave resta nel back end
+      TURNSTILE_SECRET_KEY: "" # anche il segreto della verifica anti-bot serve solo al back end
       LLM_PROXY_URL: http://backend:3001/internal/llm
       # percorsi del container: prevalgono su eventuali valori locali nel .env
       DATA_CSV_PATH: /app/data/campagne_wayfare.csv
@@ -68,8 +69,9 @@ services:
       MODELS_DIR: /app/storage/models
       CHROMA_URL: http://chroma:8000
       DATA_AGENT_URL: http://data-agent:8001
-      FRONTEND_ORIGIN: http://localhost:8080
-      TRUST_PROXY: "1"
+      # online: l'indirizzo pubblico e i proxy davanti a nginx (es. 2 con Cloudflare Tunnel), dal .env
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN_DOCKER:-http://localhost:8080}
+      TRUST_PROXY: ${TRUST_PROXY_DOCKER:-1}
     volumes: &backend-volumes
       - storage:/app/storage
       - kb:/app/data/kb

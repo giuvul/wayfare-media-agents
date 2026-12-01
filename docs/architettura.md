@@ -27,8 +27,9 @@ e le immagini dei grafici). Gli indirizzi arrivano da variabili d'ambiente (`DAT
 
 | Endpoint | Uso |
 |---|---|
-| `POST /api/chat` | Domanda; risposta in streaming SSE con eventi `status`, `tool_start`, `tool_end`, `token`, `final`, `error`. Una sola risposta alla volta per conversazione (409 altrimenti) |
-| `GET /api/conversations`, `GET` e `DELETE /api/conversations/:id` | Cronologia |
+| `POST /api/chat` | Domanda; risposta in streaming SSE con eventi `status`, `tool_start`, `tool_end`, `token`, `final`, `error`. Una sola risposta alla volta per conversazione (409 altrimenti). Nella demo pubblica: header `X-Demo-Pass` se Turnstile è attivo (403 `verifica` senza), 429 `limite` o `budget` oltre i limiti del giorno |
+| `GET /api/conversations`, `GET` e `DELETE /api/conversations/:id` | Cronologia. Nella demo pubblica l'elenco contiene solo le conversazioni indicate con `?ids=` (quelle create da quel browser) |
+| `GET /api/demo`, `POST /api/demo/verify` | Stato della demo pubblica (attiva, chiave pubblica di Turnstile, domande rimaste); verifica del token Turnstile con Cloudflare, che restituisce il pass firmato per la chat |
 | `GET /api/generations?ids=...` | Modello e costo effettivi di una risposta, letti da OpenRouter |
 | `GET` e `PUT /api/settings`, `GET /api/models` | Chiave (solo mascherata in lettura), modello linguistico e catalogo |
 | `/api/kb/...` | Documenti (lettura, modifica, creazione, eliminazione con reindicizzazione), dataset grezzo e pulito, dizionario, pulizia |
@@ -292,7 +293,26 @@ front end.
   musl; i binari ONNX per macOS e Windows vengono rimossi dall'immagine.
 - Le variabili che dipendono dal container (indirizzi, porte, percorsi) sono fissate nel compose e prevalgono sul
   `.env`, che contiene solo chiave, modelli e token.
-- `TRUST_PROXY=1`: dietro nginx il back end legge l'IP del client da `X-Forwarded-For` per il rate limit.
+- `TRUST_PROXY=1`: dietro nginx il back end legge l'IP del client da `X-Forwarded-For` per il rate limit. Con un
+  altro proxy davanti a nginx (per esempio Cloudflare Tunnel) va aumentato con `TRUST_PROXY_DOCKER`.
+
+### Online: demo pubblica (`backend/src/demo.js`)
+
+Per pubblicare l'app senza autenticazione, `DEMO_MODE=true` la rende una demo da consultare:
+
+- **Sola lettura.** Un middleware su `/api` lascia passare solo la chat, la verifica anti-bot e l'eliminazione di
+  una conversazione; ogni altra scrittura risponde 403 con codice `demo`. L'interfaccia nasconde i comandi di
+  modifica, ma il controllo vero è nel back end.
+- **Conversazioni per visitatore.** Il browser salva nel `localStorage` gli id delle conversazioni che crea e
+  chiede solo quelle. Gli id sono UUID casuali: conoscerne uno equivale a esserne il proprietario.
+- **Limiti e budget.** Domande al giorno per IP e in totale, contate in memoria e azzerate a mezzanotte UTC.
+  Prima di ogni domanda si legge da OpenRouter quanto ha speso la chiave oggi (`usage_daily`, al massimo una
+  volta al minuto): oltre `DEMO_DAILY_BUDGET_USD` la chat si ferma fino al giorno dopo.
+- **Turnstile.** Con le chiavi di Cloudflare Turnstile, il browser ottiene un token (il widget compare solo se
+  serve un'interazione), il back end lo verifica con Cloudflare e rilascia un pass firmato con HMAC, valido due
+  ore. Il segreto della firma è generato all'avvio: dopo un riavvio il frontend ripete la verifica da solo.
+- **Tetto sul conto.** I contatori ripartono a ogni riavvio: il limite che non si può aggirare è quello di
+  credito della chiave su OpenRouter. Per la demo va usata una chiave dedicata con un limite basso.
 
 ## 8. Decisioni
 
@@ -317,11 +337,13 @@ front end.
 | Temperatura 0 solo dove il modello la accetta | Rende ripetibili numeri e codice dell'analista; i modelli più recenti di Anthropic e OpenAI non la accettano e, con `require_parameters`, OpenRouter rifiuterebbe la richiesta. Il supporto si legge dal catalogo OpenRouter |
 | Il data agent chiama il modello attraverso un proxy del back end | Il servizio che esegue codice generato non possiede credenziali e non esce su internet; la chiave sta in un solo processo, che è anche l'unico a parlare con l'esterno. Costo: una chiamata HTTP interna in più, trascurabile rispetto ai tempi del modello |
 | Modello effettivo letto da OpenRouter dopo la risposta | Il modello che ha risposto si conosce con certezza solo dall'endpoint `/generation`; interrogarlo dopo la risposta non rallenta la chat, e la chiave resta sul server |
+| Demo pubblica con limiti invece di un login | Chi valuta il progetto (docenti, recruiter) lo apre da un link senza registrarsi. La spesa resta limitata da più livelli indipendenti: limite di credito della chiave, budget giornaliero, domande per visitatore, Turnstile contro i bot |
 | Valutazione end-to-end separata dai test | I test unitari usano un modello finto e sono gratuiti e deterministici; la qualità dell'orchestrazione si misura solo con il modello vero, su casi con risultato atteso |
 
 ## 9. Limiti noti
 
-- Nessuna autenticazione degli utenti: uso locale o su rete interna.
+- Nessuna autenticazione degli utenti: uso locale o su rete interna, oppure online come demo pubblica in sola
+  lettura (`DEMO_MODE`).
 - Il processo della sandbox gira con lo stesso utente del data agent e ne condivide la rete: la policy blocca
   file e rete dal codice generato, ma non è un isolamento a livello di sistema (che richiederebbe un container per
   esecuzione o seccomp). In Docker il filesystem è comunque in sola lettura fuori dai volumi, la rete del data

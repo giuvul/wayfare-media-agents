@@ -2,6 +2,13 @@ import { createSseParser } from "./sse.js";
 
 export const CLIENT_TIMEOUT_MS = 150_000; // > timeout del back end (120 s): l'errore arriva dal server, con un messaggio chiaro
 
+/** Errore del server con il suo codice (es. "limite", "verifica" nella demo pubblica). */
+function serverError(status, data) {
+  const err = new Error(data.error ?? `Errore del server (${status}).`);
+  err.code = data.code ?? null;
+  return err;
+}
+
 async function request(path, { method = "GET", body, signal } = {}) {
   const res = await fetch(`/api${path}`, {
     method,
@@ -11,21 +18,20 @@ async function request(path, { method = "GET", body, signal } = {}) {
   });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `Errore del server (${res.status}).`);
+  if (!res.ok) throw serverError(res.status, data);
   return data;
 }
 
 /** Invia un messaggio e riceve in streaming gli eventi del turno (status, tool_start, tool_end, token, final, error). */
-export async function streamChat({ message, sessionId, signal, onEvent }) {
+export async function streamChat({ message, sessionId, signal, onEvent, demoPass }) {
   const res = await fetch("/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(demoPass ? { "X-Demo-Pass": demoPass } : {}) },
     body: JSON.stringify({ message, sessionId }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(CLIENT_TIMEOUT_MS)]),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Errore del server (${res.status}).`);
+    throw serverError(res.status, await res.json().catch(() => ({})));
   }
   const parse = createSseParser(onEvent);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -40,7 +46,10 @@ const qs = (params) => new URLSearchParams(Object.entries(params).filter(([, v])
 
 export const api = {
   health: () => request("/health").catch(() => ({ status: "down" })),
-  conversations: () => request("/conversations"),
+  // ids: nella demo pubblica, le conversazioni di questo browser
+  conversations: (ids) => request(ids ? `/conversations?${qs({ ids: ids.join(",") })}` : "/conversations"),
+  demo: () => request("/demo").catch(() => ({ enabled: false, turnstileSiteKey: null })),
+  verifyDemo: (token) => request("/demo/verify", { method: "POST", body: { token } }),
   conversation: (id) => request(`/conversations/${id}`),
   deleteConversation: (id) => request(`/conversations/${id}`, { method: "DELETE" }),
   settings: () => request("/settings"),

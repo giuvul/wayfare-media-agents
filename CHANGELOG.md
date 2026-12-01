@@ -7,6 +7,35 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Demo pubblica (`DEMO_MODE=true`) per mettere l'app online senza esporre i crediti OpenRouter:
+  - tutto in sola lettura tranne la chat: impostazioni (modello e chiave), documenti, dati, dizionario, pulizia
+    ed embedding rispondono 403 a ogni modifica, e l'interfaccia nasconde i comandi di modifica;
+  - ogni visitatore vede solo le proprie conversazioni: il server non dà più l'elenco di tutte, il browser chiede
+    quelle che ha creato (id UUID casuali, salvati nel suo `localStorage`);
+  - limiti di domande al giorno per visitatore (IP) e in totale (`DEMO_QUESTIONS_PER_VISITOR`,
+    `DEMO_QUESTIONS_PER_DAY`) e budget giornaliero in dollari (`DEMO_DAILY_BUDGET_USD`), letto dal consumo del
+    giorno della chiave su OpenRouter, al massimo una volta al minuto;
+  - la schermata iniziale indica le domande rimaste.
+- Verifica anti-bot con Cloudflare Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`): il browser supera la
+  verifica, il back end la conferma con Cloudflare e rilascia un pass firmato valido due ore, richiesto da ogni
+  domanda. Il widget compare solo se Cloudflare chiede un'interazione. CSP di nginx aggiornata per lo script e
+  l'iframe di Turnstile.
+- `compose.yaml`: indirizzo pubblico e numero di proxy davanti a nginx configurabili dal `.env`
+  (`FRONTEND_ORIGIN_DOCKER`, `TRUST_PROXY_DOCKER`); il segreto di Turnstile tolto dall'ambiente del data agent.
+- Valutazione con un modello gratuito per la demo: Nemotron 3.5 Super (`nvidia/nemotron-3.5-super-vl:free`) supera
+  20/20 casi a costo zero (report in `eval/results/`), dopo una prova breve su dieci modelli gratuiti con supporto
+  agli strumenti. README, `eval/README.md` e `.env.example` indicano la configurazione consigliata per la demo.
+- Test: `demo.test.js` (sola lettura, conversazioni per visitatore, limiti, budget, pass di Turnstile e
+  comportamento invariato fuori dalla demo).
+
+### Corretto
+- Modello effettivo: le varianti di OpenRouter (`:free`, `:nitro`, ...) arrivano dopo la versione
+  (`vendor/modello-20261015:free`), e il confronto con il modello richiesto le scambiava per un modello di
+  riserva. Corretto nel back end, nell'interfaccia e nella valutazione, con test.
+
+## [bf44d6b] - 2026-11-26 - Proxy LLM nel back end: il data agent senza chiave né internet; documentazione di scenario e sicurezza
+
+### Aggiunto
 - `docs/scenario.md`: lo scenario aziendale, il contenuto dell'handbook e del dataset, una tabella che collega
   ogni regola alle colonne che la applicano e al valore del ground truth, le anomalie inserite e la
   riproducibilità.
@@ -298,7 +327,8 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
   make-good, metodologia, policy sui contenuti, privacy, segmenti, FAQ) in Markdown e PDF.
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
-[Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/6cc1ffd...HEAD
+[Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[bf44d6b]: https://github.com/giuvul/wayfare-media-agents/commit/bf44d6b
 [6cc1ffd]: https://github.com/giuvul/wayfare-media-agents/commit/6cc1ffd
 [ddd0934]: https://github.com/giuvul/wayfare-media-agents/commit/ddd0934
 [3f4d1d6]: https://github.com/giuvul/wayfare-media-agents/commit/3f4d1d6

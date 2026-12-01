@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../../api.js";
+import { useDemo } from "../../demo.js";
 import { IconEdit } from "../Icons.jsx";
 import Markdown from "../Markdown.jsx";
 import CleaningBanner from "./CleaningBanner.jsx";
@@ -13,6 +14,7 @@ export default function Dictionary() {
   const [state, setState] = useState({});
   const [changed, setChanged] = useState(false);
   const cleaning = useCleaningStatus();
+  const { enabled: readOnly } = useDemo();
 
   useEffect(() => {
     api.dictionary().then((r) => setContent(r.content)).catch((err) => setState({ error: err.message }));
@@ -48,7 +50,7 @@ export default function Dictionary() {
           <div className="card-toolbar">
             <h2 className="card-title">Dizionario dati</h2>
             <div className="spacer" />
-            <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}><IconEdit size={15} /> Modifica</button>
+            {!readOnly && <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}><IconEdit size={15} /> Modifica</button>}
           </div>
           <div className="card-body doc-scroll">
             <Markdown onCite={false} className="prose">{content}</Markdown>

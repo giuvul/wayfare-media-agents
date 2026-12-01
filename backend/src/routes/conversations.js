@@ -5,10 +5,16 @@ import { z } from "zod";
 
 const Id = z.uuid();
 
-export function conversationsRouter({ conversations, checkpointer, dataAgent, activeSessions, log }) {
+export function conversationsRouter({ conversations, checkpointer, dataAgent, activeSessions, log, demo }) {
   const router = express.Router();
 
-  router.get("/conversations", (_req, res) => res.json({ conversations: conversations.list() }));
+  router.get("/conversations", (req, res) => {
+    if (!demo?.enabled) return res.json({ conversations: conversations.list() });
+    // demo pubblica: nessun elenco condiviso. Il browser chiede solo le conversazioni che ha aperto (ids): gli id sono
+    // UUID casuali, quindi conoscerne uno equivale a esserne il proprietario.
+    const ids = new Set(String(req.query.ids ?? "").split(",").filter((id) => Id.safeParse(id).success).slice(0, 100));
+    res.json({ conversations: conversations.list().filter((c) => ids.has(c.id)) });
+  });
 
   router.get("/conversations/:id", (req, res) => {
     if (!Id.safeParse(req.params.id).success) return res.status(400).json({ error: "Identificativo non valido." });

@@ -2,6 +2,7 @@ import heroDark1100 from "../assets/hero-dark-1100.webp";
 import heroDark2172 from "../assets/hero-dark-2172.webp";
 import heroLight1100 from "../assets/hero-light-1100.webp";
 import heroLight2172 from "../assets/hero-light-2172.webp";
+import { useDemo } from "../demo.js";
 import { IconBook, IconChart, IconDoc } from "./Icons.jsx";
 
 const GROUPS = [
@@ -50,6 +51,7 @@ function Hero() {
 }
 
 export default function Welcome({ onPick }) {
+  const demo = useDemo();
   return (
     <section className="welcome">
       <Hero />
@@ -58,6 +60,12 @@ export default function Welcome({ onPick }) {
         Rispondo sulle regole commerciali e operative di Wayfare Media e analizzo i dati delle campagne
         (gennaio 2025 – settembre 2026) negli otto aeroporti della rete.
       </p>
+      {demo.enabled && (
+        <p className="notice notice-muted small welcome-demo">
+          Demo pubblica con dati di fantasia: fino a {demo.questionsPerVisitor} domande al giorno
+          {demo.remainingToday != null ? ` (oggi ne restano ${demo.remainingToday})` : ""}. Documenti, dati e impostazioni sono in sola lettura.
+        </p>
+      )}
       <div className="suggestions">
         {GROUPS.map((group) => (
           <div key={group.title} className="suggestion-group">

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { useDemo } from "../../demo.js";
 import Cleaning from "./Cleaning.jsx";
 import DataBrowser from "./DataBrowser.jsx";
 import Dictionary from "./Dictionary.jsx";
@@ -13,6 +14,7 @@ const TABS = [
 ];
 
 export default function KnowledgeBase({ route, onChanged }) {
+  const demo = useDemo();
   const tab = TABS.find((t) => t.key === route.tab) ?? TABS[0];
   const nav = useRef(null);
   // su schermi stretti la barra scorre: la sezione attiva resta visibile
@@ -23,7 +25,9 @@ export default function KnowledgeBase({ route, onChanged }) {
     <div className="page">
       <header className="view-head">
         <h1 className="view-title">Knowledge Base</h1>
-        <p className="view-sub">Tutto ciò a cui l'agente ha accesso: documentazione e dati, consultabili e modificabili.</p>
+        <p className="view-sub">
+          Tutto ciò a cui l'agente ha accesso: documentazione e dati, {demo.enabled ? "consultabili (nella demo pubblica in sola lettura)" : "consultabili e modificabili"}.
+        </p>
       </header>
       <nav className="page-tabs" ref={nav} aria-label="Sezioni della Knowledge Base">
         {TABS.map((t) => (

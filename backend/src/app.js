@@ -6,9 +6,11 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
+import { createDemoGuard } from "./demo.js";
 import { clientErrorMessage, userFacingError } from "./errors.js";
 import { chatRouter } from "./routes/chat.js";
 import { conversationsRouter } from "./routes/conversations.js";
+import { demoRouter } from "./routes/demo.js";
 import { embeddingsRouter } from "./routes/embeddings.js";
 import { kbRouter } from "./routes/kb.js";
 import { generationsRouter } from "./routes/generations.js";
@@ -20,11 +22,13 @@ const CHART_ID = /^[0-9a-f]{32}$/;
 /**
  * @param {{ config: any, log: import("pino").Logger, getAgent: () => any, checkpointer: any, dataAgent: any,
  *   retriever: any, conversations: any, settings: any, documents: any, indexer: any, embeddings: any,
- *   embeddingSwitcher: any, llmFetch?: typeof fetch }} deps llmFetch: fetch verso OpenRouter del proxy (sostituibile nei test)
+ *   embeddingSwitcher: any, llmFetch?: typeof fetch, demoFetch?: typeof fetch }} deps llmFetch: fetch verso OpenRouter del
+ *   proxy, demoFetch: fetch verso Cloudflare Turnstile e OpenRouter della demo pubblica (sostituibili nei test)
  */
 export function createApp(deps) {
   const { config, log, dataAgent, retriever, settings } = deps;
   const app = express();
+  const demo = createDemoGuard({ config, settings, log, fetchImpl: deps.demoFetch });
   const activeSessions = new Set(); // un turno alla volta per conversazione: la memoria non va scritta in parallelo
 
   app.disable("x-powered-by");
@@ -38,8 +42,13 @@ export function createApp(deps) {
   // limite generale per tutte le API (la chat ha un limite più stretto, definito nel suo router)
   app.use("/api", rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: "draft-8", legacyHeaders: false }));
 
+  // demo pubblica: sola lettura, poi verifica anti-bot e limiti prima di ogni domanda (vedi demo.js)
+  app.use("/api", demo.readOnly);
+  app.use("/api", demoRouter({ demo }));
+  if (demo.enabled || demo.turnstile) app.post("/api/chat", demo.chat);
+
   app.use("/api", chatRouter({ ...deps, activeSessions }));
-  app.use("/api", conversationsRouter({ ...deps, activeSessions }));
+  app.use("/api", conversationsRouter({ ...deps, activeSessions, demo }));
   app.use("/api", settingsRouter(deps));
   app.use("/api", generationsRouter(deps));
   app.use("/api", kbRouter(deps));

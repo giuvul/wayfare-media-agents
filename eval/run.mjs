@@ -98,7 +98,13 @@ function numbersIn(text) {
   return found.filter(Number.isFinite);
 }
 
-const sameModel = (served, requested) => served === requested || served.startsWith(`${requested}-`);
+const sameModel = (served, requested) => {
+  // la variante (":free", ":nitro", ...) va dopo la versione: "vendor/modello-20261015:free"
+  const split = (id) => /^(.*?)(:[\w-]+)?$/.exec(id).slice(1);
+  const [servedBase, servedVariant = ""] = split(served);
+  const [base, variant = ""] = split(requested);
+  return servedVariant === variant && (servedBase === base || servedBase.startsWith(`${base}-`));
+};
 
 const routeOf = (steps) => steps.map((s) => s.tool).filter((t, i, a) => t !== a[i - 1]).join(">") || "none";
 

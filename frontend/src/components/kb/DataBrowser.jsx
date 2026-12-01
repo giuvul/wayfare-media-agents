@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../../api.js";
+import { useDemo } from "../../demo.js";
 import { formatCell } from "../../format.js";
 import { useDebouncedValue } from "../../hooks.js";
 import { IconSearch } from "../Icons.jsx";
@@ -41,6 +42,7 @@ function EditableCell({ value, onSave }) {
 }
 
 export default function DataBrowser() {
+  const { enabled: readOnly } = useDemo();
   const [view, setView] = useState("raw");
   const [q, setQ] = useState("");
   const query = useDebouncedValue(q.trim(), 300);
@@ -89,7 +91,7 @@ export default function DataBrowser() {
       </div>
       <p className="muted small">
         {view === "raw"
-          ? "Il file così come arriva dal gestionale, anomalie comprese. Clic su una cella per correggerla: la pulizia si aggiorna da sola."
+          ? `Il file così come arriva dal gestionale, anomalie comprese.${readOnly ? "" : " Clic su una cella per correggerla: la pulizia si aggiorna da sola."}`
           : "Il risultato della pulizia automatica, usato dall'analista. Le righe non valide (impression mancanti o negative) restano visibili ma sono escluse dai KPI."}
       </p>
       <CleaningBanner cleaning={cleaning} changed={changed} />
@@ -107,7 +109,7 @@ export default function DataBrowser() {
                   <tr key={`${pagingKey}-${page}-${ri}`}>
                     {row.map((v, i) => {
                       const col = data.columns[i];
-                      if (view === "raw" && idIdx >= 0 && data.editable.includes(col)) {
+                      if (view === "raw" && idIdx >= 0 && !readOnly && data.editable.includes(col)) {
                         return <EditableCell key={col} value={v} onSave={(nv) => saveCell(row, col, nv)} />;
                       }
                       if (col === "valida") return <td key={col}><span className={`badge ${v ? "badge-ok" : "badge-bad"}`}>{v ? "sì" : "no"}</span></td>;

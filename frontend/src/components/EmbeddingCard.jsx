@@ -122,7 +122,7 @@ function LocalList({ current, busy, onPick, refreshKey }) {
 
 const isRunning = (r) => r.job.status === "running";
 
-export default function EmbeddingCard() {
+export default function EmbeddingCard({ readOnly = false }) {
   const { data: info, error: loadError, reload } = usePolling(api.embeddings, isRunning, 1000);
   const [chosenTab, setTab] = useState(null);
   const [actionError, setError] = useState(null);
@@ -167,6 +167,7 @@ export default function EmbeddingCard() {
       </p>
       <Job job={job} />
       {error && <p className="notice notice-error">{error}</p>}
+      {!readOnly && <>
       <div className="segmented align-start">
         <button type="button" className={tab === "openrouter" ? "is-on" : ""} aria-pressed={tab === "openrouter"} onClick={() => setTab("openrouter")}>OpenRouter (cloud)</button>
         <button type="button" className={tab === "local" ? "is-on" : ""} aria-pressed={tab === "local"} onClick={() => setTab("local")}>Locale (su questo server)</button>
@@ -185,6 +186,7 @@ export default function EmbeddingCard() {
           <LocalList current={current} busy={busy} onPick={pick} refreshKey={job.status} />
         </>
       )}
+      </>}
     </section>
   );
 }

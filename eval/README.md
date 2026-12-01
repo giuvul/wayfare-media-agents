@@ -54,6 +54,28 @@ effettivo conferma che tutte le chiamate sono state servite da Haiku. Report com
 Haiku è stato scelto dopo il [confronto tra modelli](#confronto-tra-modelli): è l'unico dei tre a superare tutti
 i casi e tutte le ripetizioni, a un costo di pochi centesimi per l'intera valutazione.
 
+### Demo pubblica: Nemotron 3.5 Super (gratuito)
+
+Modello `nvidia/nemotron-3.5-super-vl:free`, uno dei modelli gratuiti di OpenRouter, senza modello di riserva
+durante la misura (il controllo del modello effettivo conferma che ha risposto sempre lui). È il modello
+consigliato per la [demo pubblica](../README.md#online-come-demo-pubblica): le risposte non costano nulla. Report
+completo: [`results/202612011704_nvidia-nemotron-3.5-super-vl-free.md`](results/202612011704_nvidia-nemotron-3.5-super-vl-free.md).
+
+| Misura | Risultato |
+|---|---|
+| Percorso degli strumenti corretto | **20/20** (ottimale 20/20) |
+| Casi con tutti i controlli superati | **20/20** |
+| Tempo per risposta | mediana 7,0 s, 90° percentile 51,3 s, massimo 74,9 s |
+| Costo dell'intera valutazione | 0 USD |
+
+Prima della valutazione completa, quattro casi rappresentativi (documentazione, dati, regola applicata ai dati,
+domanda di seguito) sono stati provati su dieci modelli gratuiti con supporto agli strumenti. Solo Nemotron 3.5
+Super li ha superati tutti; gli altri si sono fermati a 2 su 4 o meno, per tre motivi: fornitore saturo (risposte
+429 a ogni domanda), tempi oltre il limite del turno, o numeri sbagliati nelle analisi. I modelli gratuiti hanno
+anche limiti di richieste al giorno e possono saturarsi senza preavviso: per questo nella demo conviene un modello
+di riserva, e la riserva gratuita più affidabile nella prova breve è stata Nemotron 3.5 Lightning (corretto sulla
+documentazione, meno preciso sui dati).
+
 ### Sviluppo: DeepSeek V4.1 Flash
 
 Modello `deepseek/deepseek-v4.1-flash` (il modello economico usato in sviluppo), embedding Nemotron 3.5 Embed.
