@@ -7,6 +7,19 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Pubblicazione su Railway, descritta nel README ("Su Railway"): quattro servizi sulla rete privata, solo il front
+  end con un dominio pubblico, volume per Chroma, indicizzazione della documentazione all'avvio del back end.
+  Link alla demo online in cima al README.
+
+### Modificato
+- nginx risolve il nome del back end a ogni richiesta (`resolver` con `valid=10s` e `proxy_pass` con una
+  variabile), non solo all'avvio: se il back end riparte con un altro IP il front end continua a raggiungerlo.
+  Indirizzo e DNS sono argomenti di build (`BACKEND_UPSTREAM`, `NGINX_RESOLVER`); i valori predefiniti sono quelli
+  di docker compose.
+
+## [2cd0d23] - 2026-12-01 - Demo pubblica: sola lettura, limiti, budget giornaliero e Turnstile; valutazione con un modello gratuito
+
+### Aggiunto
 - Demo pubblica (`DEMO_MODE=true`) per mettere l'app online senza esporre i crediti OpenRouter:
   - tutto in sola lettura tranne la chat: impostazioni (modello e chiave), documenti, dati, dizionario, pulizia
     ed embedding rispondono 403 a ogni modifica, e l'interfaccia nasconde i comandi di modifica;
@@ -328,6 +341,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[2cd0d23]: https://github.com/giuvul/wayfare-media-agents/commit/2cd0d23
 [bf44d6b]: https://github.com/giuvul/wayfare-media-agents/commit/bf44d6b
 [6cc1ffd]: https://github.com/giuvul/wayfare-media-agents/commit/6cc1ffd
 [ddd0934]: https://github.com/giuvul/wayfare-media-agents/commit/ddd0934

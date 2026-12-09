@@ -14,6 +14,9 @@ sue esclusioni, poi l'analisi dei dati con la regola scritta per esteso.
 
 Progetto finale del modulo "Sviluppa un agente AI avanzato" del master S2I. Dati e azienda sono sintetici.
 
+**Demo online:** https://frontend-production-4136d961.up.railway.app (sola lettura tranne la chat, modello
+gratuito, un numero limitato di domande al giorno; vedi [Su Railway](#su-railway)).
+
 ## Funzionalità
 
 - **Chat in streaming** con il ragionamento dell'agente in un pannello richiudibile (strumenti usati, motivo,
@@ -144,6 +147,27 @@ L'app non ha login: online va pubblicata in modalità demo, che protegge il cred
    l'IP vero.
 
 I dettagli sono in [docs/architettura.md](docs/architettura.md#online-demo-pubblica-backendsrcdemojs).
+
+#### Su Railway
+
+Un progetto [Railway](https://railway.com) con quattro servizi, costruiti dai Dockerfile del repository
+(`railway up -s <servizio>` dalla radice) e collegati dalla rete privata `*.railway.internal`:
+
+| Servizio | Origine | Variabili principali |
+|---|---|---|
+| `chroma` | immagine `chromadb/chroma:1.5.9`, volume su `/data` | |
+| `data-agent` | `RAILWAY_DOCKERFILE_PATH=data_agent/Dockerfile` | `DATA_AGENT_TOKEN`, `LLM_MODEL`, `LLM_PROXY_URL=http://backend.railway.internal:3001/internal/llm` |
+| `backend` | `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile` | `OPENROUTER_API_KEY`, `DATA_AGENT_TOKEN`, `LLM_MODEL`, `EMBEDDING_*`, `DEMO_MODE=true`, `BACKEND_HOST=::`, `CHROMA_URL=http://chroma.railway.internal:8000`, `DATA_AGENT_URL=http://data-agent.railway.internal:8001`, `FRONTEND_ORIGIN`, `TRUST_PROXY=3` |
+| `frontend` | `RAILWAY_DOCKERFILE_PATH=frontend/Dockerfile`, dominio pubblico sulla porta 8080 | `BACKEND_UPSTREAM=backend.railway.internal:3001`, `NGINX_RESOLVER=[fd12::10]` (argomenti di build) |
+
+- Il back end ha come comando di avvio `sh -c "node src/rag/ingest.js; exec node src/server.js"`: Railway non ha
+  servizi che terminano prima che parta un altro, quindi l'indicizzazione (idempotente) precede il server.
+- `TRUST_PROXY=3`: davanti al back end ci sono nginx e due proxy di Railway. Con questo valore i limiti per
+  visitatore leggono l'IP vero, e un `X-Forwarded-For` falsificato dal client non li aggira.
+- Senza volumi per back end e data agent, conversazioni e pulizia generata ripartono da zero a ogni deploy: per una
+  demo va bene, e la pulizia si rigenera da sola all'avvio (circa due minuti).
+- Rispetto a docker compose si perdono il filesystem in sola lettura e la rete senza internet del data agent: il
+  codice generato dal modello resta limitato dalla sandbox (vedi [docs/sicurezza.md](docs/sicurezza.md)).
 
 ## Avvio in locale, senza Docker
 

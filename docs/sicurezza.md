@@ -75,7 +75,9 @@ tra istruzioni e contenuti recuperati, controlli sui documenti caricati e permes
   rete. La policy blocca file e rete dal codice generato, ma non è un isolamento del sistema operativo come una
   microVM o un container per esecuzione. Una falla nella policy darebbe accesso a ciò che vede il data agent:
   non la chiave OpenRouter, che il servizio non possiede, e non internet, perché in Docker la sua rete non ha
-  uscita. Resterebbero il dataset e il token interno, utilizzabile solo dalla rete interna.
+  uscita. Resterebbero il dataset e il token interno, utilizzabile solo dalla rete interna. Su Railway (vedi il
+  README) la rete senza uscita e il filesystem in sola lettura non ci sono: lì una falla nella policy darebbe
+  anche accesso a internet, sempre senza la chiave OpenRouter.
 - **Chroma come root.** L'immagine ufficiale di ChromaDB gira come root con filesystem scrivibile; non ha
   capability e non è raggiungibile da fuori.
 - **Nessun audit log** di chi ha chiesto cosa, né conservazione configurabile delle conversazioni.

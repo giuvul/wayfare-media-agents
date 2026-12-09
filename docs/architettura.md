@@ -313,6 +313,9 @@ Per pubblicare l'app senza autenticazione, `DEMO_MODE=true` la rende una demo da
   ore. Il segreto della firma è generato all'avvio: dopo un riavvio il frontend ripete la verifica da solo.
 - **Tetto sul conto.** I contatori ripartono a ogni riavvio: il limite che non si può aggirare è quello di
   credito della chiave su OpenRouter. Per la demo va usata una chiave dedicata con un limite basso.
+- **Su Railway.** Stessi servizi, sulla rete privata di Railway invece che sulle reti di compose; nginx risolve il
+  back end a ogni richiesta perché a ogni deploy cambia IP. Il data agent non può stare su una rete senza internet:
+  resta la sandbox. Configurazione nel README ("Su Railway").
 
 ## 8. Decisioni
 
