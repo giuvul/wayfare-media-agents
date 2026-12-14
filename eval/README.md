@@ -5,7 +5,8 @@ risultato atteso noto. È un test end-to-end: interroga l'API del back end come 
 vero, e quindi costa (pochi centesimi per esecuzione) e non fa parte di `npm test`.
 
 ```bash
-# con back end, data agent e Chroma avviati (in locale o con docker compose)
+# con back end, data agent e Chroma avviati (in locale o con docker compose), back end con ANSWER_CACHE_TTL_HOURS=0:
+# una risposta dalla cache delle domande identiche non misura il modello, e lo script la conta come errore
 node eval/run.mjs                                    # tutti i casi
 node eval/run.mjs --only mix-make-good --repeat 3    # stabilità di un caso
 node eval/run.mjs --base http://localhost:8080       # stack docker compose (passa da nginx)

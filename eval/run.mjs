@@ -74,6 +74,8 @@ async function turn(sessionId, message) {
           out.answer = d.answer;
           out.generations = d.generations ?? null; // id OpenRouter delle chiamate al modello del turno
           out.requestedModel = d.requestedModel ?? null;
+          // una risposta dalla cache non misura il modello: la valutazione va fatta con la cache disattivata
+          if (d.cached) out.error = "risposta dalla cache: avvia il back end con ANSWER_CACHE_TTL_HOURS=0";
         }
         if (event === "error") out.error = d.message;
       }
