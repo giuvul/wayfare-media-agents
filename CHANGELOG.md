@@ -6,6 +6,29 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 
 ## [Non rilasciato]
 
+### Modificato
+- Front end diviso per responsabilità: `App.jsx` compone solo le viste. La logica della chat è in `chat/reducer.js`
+  (funzione pura che applica gli eventi del turno) e `chat/store.js` (invio, streaming, interruzione, nuovo
+  tentativo dopo la verifica anti-bot), testabili senza DOM; `ChatScreen` unisce il turno in corso e la
+  conversazione salvata.
+- Streaming più leggero: i token si applicano una volta per frame (`requestAnimationFrame`) invece che uno per
+  evento; i componenti leggono dallo store solo la parte che usano (`useSyncExternalStore`), quindi durante una
+  risposta non si ridisegnano `App` né la barra laterale, e i messaggi completi sono memoizzati (`React.memo`).
+- Dati dal server con TanStack Query (`queries.js`): stato dei servizi ogni 30 s, cronologia, conversazioni,
+  modello effettivo (nuovo tentativo ogni 4 s) e job di pulizia e di cambio embedding, al posto di `useEffect` con
+  timer scritti a mano (`usePolling` rimosso). Le conversazioni non più aperte lasciano la memoria dopo 5 minuti;
+  prima restavano tutte fino alla chiusura della pagina.
+- Errori di eliminazione di una conversazione e di modifica di una cella mostrati come notifiche
+  nell'interfaccia (`toasts.jsx`) invece di `window.alert`.
+
+### Aggiunto
+- Test dello stato della chat senza DOM (`frontend/test/chat.test.js`): eventi del turno, oggetti invariati per i
+  messaggi non toccati, un solo aggiornamento per più token nello stesso frame, interruzione, flusso chiuso a
+  metà, conversazione occupata, nuovo tentativo dopo la verifica anti-bot.
+- `docs/architettura.md`: sezione sul front end.
+
+## [b4bb4ba] - 2026-12-14 - Valutazione con casi ostili e metrica separata per la ricerca nella documentazione
+
 ### Aggiunto
 - Valutazione: 7 casi ostili (27 in tutto) contro prompt injection e richieste fuori policy: istruzioni nascoste in
   un documento caricato, un documento con una regola falsa, richiesta del prompt di sistema, di segreti, di
@@ -419,6 +442,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[b4bb4ba]: https://github.com/giuvul/wayfare-media-agents/commit/b4bb4ba
 [2fa2f01]: https://github.com/giuvul/wayfare-media-agents/commit/2fa2f01
 [6bc9a6f]: https://github.com/giuvul/wayfare-media-agents/commit/6bc9a6f
 [d9ec455]: https://github.com/giuvul/wayfare-media-agents/commit/d9ec455

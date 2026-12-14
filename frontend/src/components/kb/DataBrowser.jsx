@@ -4,11 +4,13 @@ import { api } from "../../api.js";
 import { useDemo } from "../../demo.js";
 import { formatCell } from "../../format.js";
 import { useDebouncedValue } from "../../hooks.js";
+import { useToast } from "../../toast.js";
 import { IconSearch } from "../Icons.jsx";
 import CleaningBanner from "./CleaningBanner.jsx";
 import { useCleaningStatus } from "./useCleaningStatus.js";
 
 function EditableCell({ value, onSave }) {
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [state, setState] = useState("idle");
@@ -30,7 +32,7 @@ function EditableCell({ value, onSave }) {
       setEditing(false);
     } catch (err) {
       setState("idle");
-      window.alert(err.message);
+      toast.error(`Modifica non salvata: ${err.message}`);
     }
   };
   return (

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { api } from "../api.js";
 import { generationIds, ROLE_LABEL, summarizeGenerations } from "../generations.js";
+import { keys } from "../queries.js";
 
 // OpenRouter rende disponibili i dettagli di una generazione qualche secondo dopo la risposta
 const RETRY_MS = 4_000;
@@ -14,36 +16,23 @@ const usd = (n) => `${n.toLocaleString("it-IT", { maximumFractionDigits: n < 0.0
 /** `retry`: la risposta è appena arrivata e OpenRouter potrebbe non avere ancora i dettagli; le risposte salvate si chiedono una volta. */
 export default function ModelInfo({ generations, requested, retry }) {
   const ids = useMemo(() => generationIds(generations), [generations]);
-  const [details, setDetails] = useState({});
-  const [gaveUp, setGaveUp] = useState(false);
-
-  useEffect(() => {
-    if (ids.length === 0) return undefined;
-    const controller = new AbortController();
-    let timer;
-    let attempts = 0;
-    const known = {};
-    const poll = async () => {
-      attempts++;
-      try {
-        const missing = ids.filter((id) => !known[id]);
-        const { generations: found } = await api.generations(missing, controller.signal);
-        for (const [id, d] of Object.entries(found)) if (d) known[id] = d;
-        setDetails({ ...known });
-      } catch {
-        if (controller.signal.aborted) return;
-      }
-      if (ids.some((id) => !known[id])) {
-        if (retry && attempts < MAX_ATTEMPTS) timer = setTimeout(poll, RETRY_MS);
-        else setGaveUp(true);
-      }
-    };
-    timer = setTimeout(poll, retry ? 1_000 : 0);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [ids, retry]);
+  // OpenRouter pubblica i dettagli qualche secondo dopo la risposta: per una risposta appena arrivata si riprova
+  // ogni RETRY_MS finché mancano, al massimo MAX_ATTEMPTS volte; le risposte salvate si chiedono una volta
+  const query = useQuery({
+    queryKey: keys.generations(ids),
+    queryFn: ({ signal }) => api.generations(ids, signal).then((r) => r.generations),
+    enabled: ids.length > 0,
+    staleTime: Infinity,
+    retry: retry ? 2 : 0,
+    refetchInterval: (q) => {
+      const found = q.state.data ?? {};
+      const missing = ids.some((id) => !found[id]);
+      return retry && missing && q.state.dataUpdateCount < MAX_ATTEMPTS ? RETRY_MS : false;
+    },
+  });
+  const details = useMemo(() => Object.fromEntries(Object.entries(query.data ?? {}).filter(([, d]) => d)), [query.data]);
+  const complete = ids.every((id) => details[id]);
+  const gaveUp = !complete && (query.isError || (query.isFetched && (!retry || query.dataUpdateCount >= MAX_ATTEMPTS)));
 
   if (ids.length === 0) return null;
   const { pending, roles, costUsd } = summarizeGenerations(generations, details, requested);

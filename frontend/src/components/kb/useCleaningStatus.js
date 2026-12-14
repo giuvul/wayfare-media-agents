@@ -1,5 +1,5 @@
 import { api } from "../../api.js";
-import { usePolling } from "../../hooks.js";
+import { keys, useJob } from "../../queries.js";
 
 const SOURCE_LABEL = {
   cache: "risultato in cache: dati e regole invariati",
@@ -13,7 +13,7 @@ const inProgress = (s) => Boolean(s && (s.refreshing || s.queued || s.status ===
 
 /** Stato della pulizia, con polling mentre un aggiornamento è in corso o in coda. `reload(ms)` lo ricarica. */
 export function useCleaningStatus() {
-  const { data, error, reload } = usePolling(api.cleaning, inProgress, 2500);
+  const { data, error, reload } = useJob(keys.cleaning, api.cleaning, inProgress, 2500);
   const status = error ? { ...data, error } : data;
   return { status, busy: inProgress(data), reload };
 }

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 
 import { api } from "../api.js";
 import { formatContext, formatDuration, formatPrice } from "../format.js";
-import { useCatalogSearch, usePolling } from "../hooks.js";
+import { useCatalogSearch } from "../hooks.js";
+import { keys, useJob } from "../queries.js";
 import { IconAlert, IconCheck, IconSearch } from "./Icons.jsx";
 import ModelRow from "./ModelRow.jsx";
 
@@ -123,7 +124,7 @@ function LocalList({ current, busy, onPick, refreshKey }) {
 const isRunning = (r) => r.job.status === "running";
 
 export default function EmbeddingCard({ readOnly = false }) {
-  const { data: info, error: loadError, reload } = usePolling(api.embeddings, isRunning, 1000);
+  const { data: info, error: loadError, reload } = useJob(keys.embeddings, api.embeddings, isRunning, 1000);
   const [chosenTab, setTab] = useState(null);
   const [actionError, setError] = useState(null);
   const tab = chosenTab ?? info?.current.provider ?? null; // finché non si sceglie, la scheda del modello in uso

@@ -46,7 +46,7 @@ function HistoryItem({ conversation, active, busy, onDelete }) {
   );
 }
 
-export default function Sidebar({ route, history, busyIds, health, onDelete, open, onClose }) {
+export default function Sidebar({ route, history, busy, health, onDelete, open, onClose }) {
   const status = statusOf(health);
   const go = (path) => {
     navigate(path);
@@ -78,7 +78,7 @@ export default function Sidebar({ route, history, busyIds, health, onDelete, ope
                 <ul onClick={(e) => e.target.closest("a") && onClose()}>
                   {g.items.map((c) => (
                     <HistoryItem key={c.id} conversation={c} active={route.view === "chat" && route.id === c.id}
-                      busy={busyIds.has(c.id)} onDelete={onDelete} />
+                      busy={Boolean(busy[c.id])} onDelete={onDelete} />
                   ))}
                 </ul>
               </div>

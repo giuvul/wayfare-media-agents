@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import { citedSources } from "../citations.js";
 import AnalysisCard from "./AnalysisCard.jsx";
 import { BrandMark } from "./Brand.jsx";
@@ -6,7 +8,8 @@ import ModelInfo from "./ModelInfo.jsx";
 import Reasoning from "./Reasoning.jsx";
 import Sources from "./Sources.jsx";
 
-export default function Message({ message, onOpenDoc }) {
+// memo: durante lo streaming cambia solo l'ultimo messaggio; quelli già completi non si ridisegnano
+export default memo(function Message({ message, onOpenDoc }) {
   if (message.role === "user") {
     return (
       <div className="msg msg-user">
@@ -37,4 +40,4 @@ export default function Message({ message, onOpenDoc }) {
       </div>
     </div>
   );
-}
+});

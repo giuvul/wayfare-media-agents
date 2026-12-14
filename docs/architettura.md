@@ -126,6 +126,24 @@ passa a `GET /api/generations`, che interroga l'endpoint gratuito `/generation` 
 server e restituisce modello, provider e costo. I dati compaiono su OpenRouter qualche secondo dopo la risposta
 (prima: 404), quindi il front end riprova ogni 4 s per circa un minuto; la risposta non aspetta questo controllo.
 
+### Front end (`frontend/src/`)
+
+React senza logica di dominio; lo stato è diviso per provenienza:
+
+- **Chat** (`chat/reducer.js`, `chat/store.js`): il turno in corso vive in uno store esterno a React. Il reducer
+  è una funzione pura (stato, azione) che applica gli eventi SSE al messaggio dell'assistente, ed è testato senza
+  DOM. Lo store invia il messaggio, gestisce interruzione, errori e il nuovo tentativo dopo la verifica anti-bot,
+  e raccoglie i token applicandoli una volta per frame (`requestAnimationFrame`) invece che uno per evento. I
+  componenti leggono solo la parte di stato che usano (`useSyncExternalStore`): durante lo streaming si ridisegna
+  la conversazione aperta, non `App` né la barra laterale, e i messaggi già completi sono memoizzati
+  (`React.memo`). A turno concluso la conversazione passa alla cache del server e lascia lo store.
+- **Dati dal server** (`queries.js`, TanStack Query): stato dei servizi ogni 30 s, cronologia, conversazioni
+  salvate, modello effettivo (nuovo tentativo ogni 4 s), job di pulizia e cambio di embedding (polling finché sono
+  in corso). La cache libera le conversazioni non più aperte dopo 5 minuti, quindi la memoria non cresce con le
+  conversazioni visitate.
+- **Notifiche** (`toasts.jsx`): gli errori di un'azione (eliminare una conversazione, modificare una cella)
+  compaiono nell'interfaccia, non in un `window.alert` che blocca la pagina.
+
 ## 3. Documentazione e RAG (`backend/src/rag/`, `backend/src/embeddings/`)
 
 **Indicizzazione.** La fonte canonica è il Markdown in `data/kb/` (modificabile dall'interfaccia); i PDF sono
