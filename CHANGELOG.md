@@ -6,6 +6,12 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 
 ## [Non rilasciato]
 
+### Modificato
+- `eval/run.mjs` conta come errore una risposta servita dalla cache delle domande identiche: la valutazione va
+  eseguita con `ANSWER_CACHE_TTL_HOURS=0` (indicato in `eval/README.md`). Commit 567f785.
+
+## [feb9a4a] - 2026-12-14 - Cache delle risposte alla stessa prima domanda, invalidata da ogni modifica a contenuti e impostazioni
+
 ### Aggiunto
 - Cache delle risposte alle domande identiche (`backend/src/answerCache.js`, tabella `answer_cache` in SQLite):
   la prima domanda di una conversazione, se uguale a una già risposta a meno di maiuscole, spazi e punteggiatura
@@ -473,6 +479,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[feb9a4a]: https://github.com/giuvul/wayfare-media-agents/commit/feb9a4a
 [f1f0a47]: https://github.com/giuvul/wayfare-media-agents/commit/f1f0a47
 [dbffd2f]: https://github.com/giuvul/wayfare-media-agents/commit/dbffd2f
 [b4bb4ba]: https://github.com/giuvul/wayfare-media-agents/commit/b4bb4ba
