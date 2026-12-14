@@ -7,6 +7,25 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Id di richiesta da capo a capo: ogni richiesta HTTP riceve un UUID, restituito in `X-Request-Id` e presente in
+  ogni riga di log. Il back end lo passa al data agent, che lo usa nei suoi log e nelle chiamate al modello
+  attraverso il proxy. Un id ricevuto è riusato solo se ha una forma innocua.
+- Token consumati nei log: una riga `turno di chat concluso` per ogni domanda, con esito, durata, modello,
+  strumenti usati e token di orchestratore e analista dati; il data agent restituisce i token dell'analisi
+  (`token` nella risposta di `/analyze`) e li registra con passi, grafici e durata.
+- Test: `backend/test/logging.test.js`, `data_agent/tests/test_logs.py`. Il modello finto dei test può simulare
+  i token restituiti dal provider.
+
+### Modificato
+- Data agent con log JSON nello stesso formato del back end e livello scelto con `LOG_LEVEL` (prima testo libero
+  a livello fisso). Il campo facoltativo `request_id` di `/analyze` è sostituito dall'header `X-Request-Id`.
+- Nessun contenuto degli utenti nei log: della domanda e del compito dell'analista si registra solo la lunghezza
+  (prima il data agent registrava i primi 200 caratteri del compito); delle richieste HTTP solo metodo, percorso
+  ed esito. Le righe del client HTTP del modello sono escluse a livello `info`.
+
+## [d9ec455] - 2026-12-14 - Grafici con scadenza, errori di caricamento del dataset chiari, test di concorrenza e robustezza
+
+### Aggiunto
 - Scadenza dei grafici: un thread del data agent elimina ogni ora i PNG più vecchi di `CHARTS_TTL_HOURS`
   (predefinito 168, cioè 7 giorni; 0 = mai), così non si accumulano su disco quando le conversazioni non vengono
   eliminate, come nella demo pubblica. Nell'interfaccia un grafico scaduto diventa un avviso invece di un'immagine
@@ -363,6 +382,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[d9ec455]: https://github.com/giuvul/wayfare-media-agents/commit/d9ec455
 [2481db2]: https://github.com/giuvul/wayfare-media-agents/commit/2481db2
 [2cd0d23]: https://github.com/giuvul/wayfare-media-agents/commit/2cd0d23
 [bf44d6b]: https://github.com/giuvul/wayfare-media-agents/commit/bf44d6b

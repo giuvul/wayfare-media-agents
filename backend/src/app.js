@@ -15,6 +15,7 @@ import { embeddingsRouter } from "./routes/embeddings.js";
 import { kbRouter } from "./routes/kb.js";
 import { generationsRouter } from "./routes/generations.js";
 import { llmProxyRouter } from "./routes/llmProxy.js";
+import { requestId } from "./requestId.js";
 import { settingsRouter } from "./routes/settings.js";
 
 const CHART_ID = /^[0-9a-f]{32}$/;
@@ -37,6 +38,9 @@ export function createApp(deps) {
   app.use(cors({ origin: config.FRONTEND_ORIGIN }));
   app.use(pinoHttp({
     logger: log,
+    genReqId: requestId,
+    // solo metodo, percorso e id: niente header (cookie, token) e niente corpo (il testo delle domande)
+    serializers: { req: (req) => ({ id: req.id, method: req.method, url: req.url }), res: (res) => ({ statusCode: res.statusCode }) },
     autoLogging: { ignore: (req) => req.url === "/api/health" || req.url.startsWith("/api/charts/") || req.url === "/internal/llm/health" },
   }));
   // limite generale per tutte le API (la chat ha un limite più stretto, definito nel suo router)

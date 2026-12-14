@@ -256,6 +256,21 @@ classi che la estendono, o i dettagli in italiano del data agent), mai i testi i
 dell'agente non lanciano eccezioni: restituiscono un risultato `ERRORE: ...` che il modello spiega all'utente,
 con `ok: false` nell'artefatto per l'interfaccia.
 
+### Log
+
+Back end e data agent scrivono log JSON, una riga per evento, con lo stesso formato (`time`, `level`,
+`service`, `msg`, più i campi dell'evento); il livello si sceglie con `LOG_LEVEL` per entrambi.
+
+- **Id di richiesta.** Ogni richiesta HTTP riceve un id (UUID), restituito nell'header `X-Request-Id`. Il back end lo
+  passa al data agent, che lo mette nei suoi log e nelle chiamate al modello attraverso il proxy: una domanda si
+  segue dal browser fino a OpenRouter cercando un solo id. Un id ricevuto viene riusato solo se ha una forma
+  innocua (lettere, cifre, `.-_`, da 8 a 64 caratteri).
+- **Una riga per turno** (`turno di chat concluso`): esito, durata, modello, strumenti usati con il loro esito e
+  token consumati, separati tra orchestratore e analista dati. Il data agent registra a sua volta inizio e fine di
+  ogni analisi, con passi, grafici, durata e token.
+- **Niente contenuti.** Della domanda e del compito passato all'analista si registra solo la lunghezza; delle
+  richieste HTTP solo metodo, percorso ed esito, senza header né corpo.
+
 ### Cosa succede quando qualcosa si guasta
 
 | Guasto | Cosa vede l'utente | Come lo gestisce il sistema |

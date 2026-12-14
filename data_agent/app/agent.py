@@ -109,6 +109,8 @@ class AnalysisResult:
     complete: bool = True  # False se passi o tempo sono finiti e la risposta è stata forzata con risultati parziali
     # id OpenRouter delle chiamate al modello: il back end li usa per sapere quale modello ha risposto davvero
     generations: list[str] = field(default_factory=list)
+    # token consumati dalle chiamate al modello dell'analisi (input, output, totale): per i log
+    usage: dict = field(default_factory=lambda: {"input": 0, "output": 0, "total": 0})
 
 
 def _schema(df: pd.DataFrame) -> str:
@@ -148,13 +150,11 @@ class DataAnalyst:
             righe_valide=len(df), schema=_schema(df), head=df.head(3).to_string(),
             data_estrazione=df["data"].max().strftime("%Y-%m-%d"), max_passi=settings.max_agent_steps,
         )
-        self._llm = None  # creato alla prima analisi senza modello indicato: all'avvio il proxy può non essere pronto
 
     def analyze(self, task: str, llm=None, timeout_s: float | None = None) -> AnalysisResult:
         """`timeout_s`: tempo concesso dal chiamante (il resto del suo turno), se inferiore a quello configurato."""
-        if llm is None:
-            self._llm = self._llm or build_llm(self.settings)
-            llm = self._llm
+        if llm is None:  # creato a ogni analisi: porta l'id della richiesta in corso (e all'avvio il proxy può mancare)
+            llm = build_llm(self.settings)
         started = time.monotonic()
         budget = min(self.settings.request_timeout_s, timeout_s or float("inf"))
         # l'esplorazione si ferma prima della fine del budget: il controllo avviene tra un passo e l'altro, quindi
@@ -215,6 +215,12 @@ class DataAnalyst:
                     result.error = f"Analisi non riuscita: {type(exc).__name__}: {exc}"[:500]
             result.generations = [g for m in [*messages, final] if (g := _generation_id(m))]
             result.generations = list(dict.fromkeys(result.generations))  # final può essere già in messages
+            counted = {id(m): m for m in [*messages, final] if isinstance(m, AIMessage)}  # final può essere in messages
+            for m in counted.values():
+                u = m.usage_metadata or {}
+                result.usage["input"] += u.get("input_tokens", 0)
+                result.usage["output"] += u.get("output_tokens", 0)
+                result.usage["total"] += u.get("total_tokens", 0)
             result.answer = _text(final) if final else ""
             if not result.answer and not result.error:
                 if not exhausted:
@@ -226,6 +232,7 @@ class DataAnalyst:
             result.table = box.table("risultato")
 
         result.duration_ms = int((time.monotonic() - started) * 1000)
-        log.info("analisi: %d passi, %d grafici, %d ms, errore=%s", result.steps, len(result.charts),
-                 result.duration_ms, bool(result.error))
+        log.info("analisi conclusa", extra={"passi": result.steps, "grafici": len(result.charts),
+                 "durationMs": result.duration_ms, "errore": bool(result.error), "completa": result.complete,
+                 "tokens": result.usage})
         return result

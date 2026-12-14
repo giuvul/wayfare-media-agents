@@ -16,13 +16,17 @@ const MAX_ANALYSIS_MS = 60_000;
 
 export function createDataAgentClient(config, fetchImpl = fetch) {
   const headers = { "X-Internal-Token": config.DATA_AGENT_TOKEN };
-  const call = async (pathname, { method = "GET", body, query, timeoutMs = 15_000, signal } = {}) => {
+  const call = async (pathname, { method = "GET", body, query, timeoutMs = 15_000, signal, requestId } = {}) => {
     const url = new URL(pathname, config.DATA_AGENT_URL);
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
     const timeout = AbortSignal.timeout(timeoutMs);
     const res = await fetchImpl(url, {
       method,
-      headers: body ? { ...headers, "Content-Type": "application/json" } : headers,
+      headers: {
+        ...headers,
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(requestId ? { "X-Request-Id": requestId } : {}), // lo stesso id nei log del data agent
+      },
       body: body ? JSON.stringify(body) : undefined,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
@@ -38,8 +42,9 @@ export function createDataAgentClient(config, fetchImpl = fetch) {
 
   return {
     /** @param {{ signal?: AbortSignal, llm?: { model?: string }, budgetMs?: number }} [opts] budgetMs: tempo concesso all'analisi */
-    analyze: (task, { signal, llm, budgetMs } = {}) =>
+    analyze: (task, { signal, llm, budgetMs, requestId } = {}) =>
       call("/analyze", {
+        requestId,
         method: "POST",
         body: { task, ...llm, ...(budgetMs ? { timeout_s: Math.max(5, Math.floor(budgetMs / 1000)) } : {}) },
         // dopo la scadenza l'analista scrive ancora la risposta finale con i risultati parziali
@@ -97,10 +102,11 @@ export function createDataAgentTool(client, getLlmOverride = () => ({})) {
         return [`ERRORE: ${error}, non c'è tempo per una nuova analisi. Rispondi con i risultati già ottenuti e indica cosa manca; l'utente può chiedere il resto in un nuovo messaggio.`, { task, ok: false, error }];
       }
       try {
-        const result = await client.analyze(task, { signal: runConfig?.signal, llm: getLlmOverride(), budgetMs });
-        const { answer, charts, table, code, cleaning, steps, duration_ms: durationMs, error, generazioni = [] } = result;
+        const requestId = runConfig?.configurable?.requestId;
+        const result = await client.analyze(task, { signal: runConfig?.signal, llm: getLlmOverride(), budgetMs, requestId });
+        const { answer, charts, table, code, cleaning, steps, duration_ms: durationMs, error, generazioni = [], token = null } = result;
         const ok = Boolean(answer) || !error;
-        return [formatAnalysis(result), { task, ok, answer, charts, table, code, cleaning, steps, durationMs, error, generations: generazioni }];
+        return [formatAnalysis(result), { task, ok, answer, charts, table, code, cleaning, steps, durationMs, error, generations: generazioni, usage: token }];
       } catch (err) {
         const message = analysisErrorMessage(err);
         return [`ERRORE: ${message}. Spiega all'utente che l'analisi dei dati non è disponibile in questo momento.`, { task, ok: false, error: message }];

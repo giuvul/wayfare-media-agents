@@ -25,18 +25,18 @@ import threading
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import charts, dataset
+from . import charts, dataset, logs
 from .agent import DataAnalyst
 from .cleaning import CleanedData, prepare_clean_data
 from .config import Settings, get_settings, scrub_secret_env
 from .llm import build_llm
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logs.configure(get_settings().log_level)
 log = logging.getLogger("data_agent")
 
 CHART_ID = re.compile(r"^[0-9a-f]{32}$")
@@ -68,7 +68,7 @@ def _prepare(settings: Settings, force: bool = False, llm=None) -> None:
             data = prepare_clean_data(settings, force=force, llm=llm)
             state.data, state.analyst = data, DataAnalyst(settings, data)
             state.status = "ready"
-            log.info("dataset pronto (%s): %s", data.source, data.stats)
+            log.info("dataset pronto", extra={"pulizia": data.source, **data.stats})
         except Exception as exc:
             state.error = str(exc)[:1000]
             if not serving:
@@ -94,6 +94,19 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Wayfare Media — Data Agent", version="1.0.0", lifespan=lifespan)
 
 
+@app.middleware("http")
+async def with_request_id(request: Request, call_next):
+    """Id della richiesta (dal back end o nuovo) in ogni riga di log, nelle chiamate al modello e nella risposta."""
+    rid = logs.new_request_id(request.headers.get("x-request-id"))
+    token = logs.request_id.set(rid)
+    try:
+        response = await call_next(request)
+    finally:
+        logs.request_id.reset(token)
+    response.headers["X-Request-Id"] = rid
+    return response
+
+
 def require_token(x_internal_token: Annotated[str | None, Header()] = None) -> None:
     expected = get_settings().data_agent_token.get_secret_value()
     if not x_internal_token or not secrets.compare_digest(x_internal_token, expected):
@@ -109,7 +122,6 @@ class LlmOverride(BaseModel):
 
 class AnalyzeRequest(LlmOverride):
     task: str = Field(min_length=3, max_length=4000, description="Compito di analisi autonomo, in italiano.")
-    request_id: str | None = Field(default=None, max_length=64)
     # scadenza propagata dal back end: il tempo che resta al suo turno; l'analisi conclude entro questo limite
     timeout_s: float | None = Field(default=None, ge=5, le=600)
 
@@ -138,6 +150,7 @@ class AnalyzeResponse(BaseModel):
     error: str | None
     completa: bool  # False: passi o tempo esauriti, la risposta riporta risultati parziali
     generazioni: list[str] = []  # id OpenRouter delle chiamate al modello (per verificare quale modello ha risposto)
+    token: dict = {}  # token consumati dall'analisi: input, output, total
 
 
 def _not_ready() -> str:
@@ -164,7 +177,8 @@ async def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     if state.status != "ready" or state.analyst is None or state.data is None:
         raise HTTPException(status_code=503, detail=_not_ready())
     settings = get_settings()
-    log.info("analyze request_id=%s model=%s task=%r", req.request_id, req.model or "default", req.task[:200])
+    # del compito solo la lunghezza: il testo deriva dalla domanda dell'utente e non va nei log
+    log.info("analisi richiesta", extra={"model": req.model or settings.llm_model, "taskChars": len(req.task)})
     analyst, data = state.analyst, state.data
     budget = min(settings.request_timeout_s, req.timeout_s or settings.request_timeout_s)
     async with app.state.semaphore:
@@ -178,7 +192,7 @@ async def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
         answer=result.answer, code=result.code, charts=result.charts, table=result.table,
         cleaning={"fonte": data.source, "report": data.report, **data.stats},
         steps=result.steps, duration_ms=result.duration_ms, error=result.error, completa=result.complete,
-        generazioni=result.generations,
+        generazioni=result.generations, token=result.usage,
     )
 
 
@@ -245,7 +259,7 @@ def update_row(row_id: str, req: CellUpdate) -> dict:
         raise HTTPException(status_code=404, detail="Riga non trovata.") from None
     except dataset.DatasetError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    log.info("dataset: %s.%s modificata", row_id, req.column)
+    log.info("dataset: cella modificata", extra={"riga": row_id, "colonna": req.column})
     return change
 
 
@@ -260,5 +274,5 @@ def put_dictionary(req: DictionaryUpdate) -> dict:
         dataset.write_dictionary(get_settings().data_dictionary_path, req.content)
     except dataset.DatasetError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    log.info("dizionario dati aggiornato (%d caratteri)", len(req.content))
+    log.info("dizionario dati aggiornato", extra={"caratteri": len(req.content)})
     return {"ok": True}

@@ -93,7 +93,7 @@ class SlowAnalyst:
         with self.lock:
             self.running -= 1
         return SimpleNamespace(answer=f"ok: {task}", code=[], charts=[], table=None, steps=1, duration_ms=200,
-                               error=None, complete=True, generations=[])
+                               error=None, complete=True, generations=[], usage={"input": 0, "output": 0, "total": 0})
 
 
 def test_analisi_simultanee_rispettano_il_limite_di_concorrenza(monkeypatch):

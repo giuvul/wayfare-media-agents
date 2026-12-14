@@ -107,6 +107,16 @@ export function unansweredToolCalls(messages) {
 const textOf = (msg) =>
   (typeof msg.content === "string" ? msg.content : msg.content.map((p) => p.text ?? "").join("")).trim();
 
+/** Token consumati: input, output e totale, sommati sulle chiamate al modello (usage_metadata di LangChain). */
+export const emptyUsage = () => ({ input: 0, output: 0, total: 0 });
+export function addUsage(sum, usage) {
+  if (!usage) return sum;
+  sum.input += usage.input_tokens ?? usage.input ?? 0;
+  sum.output += usage.output_tokens ?? usage.output ?? 0;
+  sum.total += usage.total_tokens ?? usage.total ?? 0;
+  return sum;
+}
+
 // Testo trattenuto prima di inoltrarlo come risposta: se nel frattempo arriva una chiamata a uno strumento,
 // era un ragionamento e finisce nello step invece che nella risposta. Una frase di ragionamento sta sotto questa soglia.
 export const HOLD_CHARS = 160;
@@ -114,14 +124,16 @@ export const HOLD_CHARS = 160;
 /**
  * Esegue un turno di conversazione ed emette eventi per l'interfaccia:
  *  tool_start {id, tool, args, thought} · tool_end {id, tool, ok, durationMs, artifact} · token {text} ·
- *  final {answer, steps, generations}
+ *  final {answer, steps, generations, usage}
  * `generations`: id OpenRouter delle chiamate al modello del turno, dell'orchestratore e dell'analista dati, per
- * risalire al modello che ha risposto davvero (vedi generations.js).
+ * risalire al modello che ha risposto davvero (vedi generations.js). `usage`: token del turno, dell'orchestratore e
+ * dell'analista dati, per i log (l'interfaccia non li mostra).
  * `thought` è il ragionamento visibile: il parametro `motivo` dello strumento o, in mancanza, il testo che il
  * modello ha scritto prima della chiamata. I token emessi appartengono sempre alla risposta.
  */
-export async function runTurn({ agent, checkpointer, sessionId, message, signal, deadline, onEvent = () => {} }) {
+export async function runTurn({ agent, checkpointer, sessionId, message, signal, deadline, requestId, onEvent = () => {} }) {
   const steps = [];
+  const orchestratorUsage = emptyUsage();
   const orchestratorGenerations = [];
   const started = new Map();
   let answer = "";
@@ -141,7 +153,8 @@ export async function runTurn({ agent, checkpointer, sessionId, message, signal,
   const stream = await agent.stream(
     { messages: [...repairs, { role: "user", content: message }] },
     // deadline (ms epoch): scadenza del turno, letta dagli strumenti per non avviare lavoro che non finirebbe in tempo
-    { configurable: { thread_id: sessionId, deadline }, streamMode: ["updates", "messages"], signal },
+    // requestId: passato dagli strumenti al data agent, per seguire la domanda nei log di tutti i servizi
+    { configurable: { thread_id: sessionId, deadline, requestId }, streamMode: ["updates", "messages"], signal },
   );
 
   for await (const [mode, data] of stream) {
@@ -176,6 +189,7 @@ export async function runTurn({ agent, checkpointer, sessionId, message, signal,
           // l'id di un messaggio del modello è l'id della generazione OpenRouter
           if (AIMessage.isInstance(msg) && msg.id.startsWith("gen-")) orchestratorGenerations.push(msg.id);
         }
+        if (AIMessage.isInstance(msg)) addUsage(orchestratorUsage, msg.usage_metadata);
         if (AIMessage.isInstance(msg) && msg.tool_calls?.length) {
           const thought = textOf(msg);
           for (const [k, call] of msg.tool_calls.entries()) {
@@ -203,7 +217,10 @@ export async function runTurn({ agent, checkpointer, sessionId, message, signal,
     orchestratore: orchestratorGenerations,
     analista: steps.flatMap((s) => s.artifact?.generations ?? []),
   };
-  const result = { answer: answer.trim() || EMPTY_ANSWER, steps, generations };
+  const analystUsage = emptyUsage();
+  for (const s of steps) addUsage(analystUsage, s.artifact?.usage);
+  const usage = { orchestratore: orchestratorUsage, analista: analystUsage };
+  const result = { answer: answer.trim() || EMPTY_ANSWER, steps, generations, usage };
   onEvent("final", result);
   return result;
 }

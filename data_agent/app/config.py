@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     data_dictionary_path: Path = REPO_DIR / "data" / "dizionario_dati.md"
     charts_dir: Path = SERVICE_DIR / "charts"
     cache_dir: Path = SERVICE_DIR / "cache"
+    log_level: str = Field(default="info", pattern="^(fatal|error|warn|info|debug|trace)$")  # come il back end
     charts_ttl_hours: float = Field(default=168, ge=0)  # grafici più vecchi eliminati (7 giorni); 0 = mai
 
     # Limiti di esecuzione (catena dei timeout: chat 120 s > richiesta 60 s > singola esecuzione 15 s);

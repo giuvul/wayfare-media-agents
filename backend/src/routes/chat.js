@@ -51,6 +51,7 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
     let send = () => {};
     let heartbeat = null;
     let conversation = null;
+    let usage = null;
     try {
       conversation = conversations.ensure(sessionId, message);
       conversations.addMessage(sessionId, { id: randomUUID(), role: "user", text: message });
@@ -78,12 +79,14 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
         message,
         signal,
         deadline: started + config.CHAT_TIMEOUT_MS,
+        requestId: req.id,
         onEvent: (event, data) => {
           track(event, data);
           send(event, event === "final" ? { ...data, requestedModel } : data);
         },
       });
       Object.assign(assistant, { text: result.answer, steps: result.steps, generations: result.generations });
+      usage = result.usage;
     } catch (err) {
       const stopped = clientGone.signal.aborted;
       const restarting = shutdownSignal?.aborted;
@@ -99,6 +102,16 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
       activeSessions.delete(sessionId);
       clearInterval(heartbeat);
       assistant.durationMs = Date.now() - started;
+      // una riga per turno: esito, tempi, strumenti e token; della domanda solo la lunghezza, non il testo
+      req.log.info({
+        sessionId,
+        status: assistant.status,
+        durationMs: assistant.durationMs,
+        model: requestedModel,
+        questionChars: message.length,
+        tools: (assistant.steps ?? []).map((s) => `${s.tool}:${s.ok === false ? "errore" : "ok"}`),
+        tokens: usage,
+      }, "turno di chat concluso");
       try {
         conversations.addMessage(sessionId, assistant);
       } catch (err) {

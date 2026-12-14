@@ -15,6 +15,7 @@ import urllib.request
 from langchain_openai import ChatOpenAI
 
 from .config import Settings
+from .logs import request_id
 
 log = logging.getLogger("data_agent.llm")
 
@@ -70,7 +71,11 @@ def supports_temperature(settings: Settings, model: str) -> bool:
 
 
 def build_llm(settings: Settings, model: str | None = None, timeout_s: float | None = None) -> ChatOpenAI:
-    """Modello di default dal .env; il back end può sostituirlo per richiesta (impostazioni dell'utente)."""
+    """Modello di default dal .env; il back end può sostituirlo per richiesta (impostazioni dell'utente).
+
+    L'id della richiesta in corso (logs.request_id) va al proxy nell'header X-Request-Id: nei log del back end le
+    chiamate al modello dell'analista hanno lo stesso id della domanda che le ha causate.
+    """
     model = model or settings.llm_model
     extra_body: dict = {
         # instrada solo verso provider che supportano tutti i parametri richiesti (es. tool calling)
@@ -89,4 +94,5 @@ def build_llm(settings: Settings, model: str | None = None, timeout_s: float | N
         timeout=min(settings.llm_timeout_s, timeout_s or settings.llm_timeout_s),
         max_retries=1,
         extra_body=extra_body,
+        **({"default_headers": {"X-Request-Id": rid}} if (rid := request_id.get()) else {}),
     )

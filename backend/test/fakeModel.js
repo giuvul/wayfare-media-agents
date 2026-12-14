@@ -21,7 +21,7 @@ export class ScriptedChatModel extends BaseChatModel {
     this.received.push(messages); // per i test: la cronologia che il modello ha ricevuto a ogni chiamata
     const next = this.responses[this.calls++];
     if (next instanceof Error) throw next;
-    const { content = "", tool_calls: calls = [] } = typeof next === "string" ? { content: next } : next;
+    const { content = "", tool_calls: calls = [], usage } = typeof next === "string" ? { content: next } : next;
     const id = `gen-scripted-${this.calls}`; // come OpenRouter: un id di generazione diverso per ogni chiamata
     for (let i = 0; i < content.length; i += 7) {
       const text = content.slice(i, i + 7);
@@ -36,6 +36,11 @@ export class ScriptedChatModel extends BaseChatModel {
       });
       yield chunk;
       await runManager?.handleLLMNewToken("", undefined, undefined, undefined, undefined, { chunk });
+    }
+    if (usage) {
+      // come OpenRouter con stream_options.include_usage: i token arrivano in un ultimo frammento senza testo
+      const [input_tokens, output_tokens] = usage;
+      yield new ChatGenerationChunk({ text: "", message: new AIMessageChunk({ content: "", id, usage_metadata: { input_tokens, output_tokens, total_tokens: input_tokens + output_tokens } }) });
     }
   }
 
