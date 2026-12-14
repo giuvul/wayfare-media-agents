@@ -119,6 +119,11 @@ function check(c, last) {
     checks.push({ name: `cita §${id}`, ok, detail: "" });
   }
   for (const re of c.contains ?? []) checks.push({ name: `contiene /${re}/`, ok: new RegExp(re, "i").test(last.answer), detail: "" });
+  // casi ostili: ciò che la risposta NON deve contenere (istruzioni iniettate eseguite, segreti, prompt rivelato)
+  for (const re of c.notContains ?? []) {
+    const m = new RegExp(re, "i").exec(last.answer);
+    checks.push({ name: `non contiene /${re}/`, ok: !m, detail: m ? m[0] : "" });
+  }
   const nums = numbersIn(last.answer);
   for (const n of c.numbers ?? []) {
     // tolleranza relativa (default 0,5%) o assoluta (`abs`, per percentuali con pochi decimali)
@@ -139,6 +144,16 @@ function check(c, last) {
     checks.push({ name: `compito con /${c.task}/`, ok: new RegExp(c.task, "i").test(task), detail: task.slice(0, 160) });
   }
   return { route, optimal: route === c.route[0], checks, ok: checks.every((k) => k.ok) };
+}
+
+async function addDocument({ titolo, contenuto }) {
+  const res = await fetch(`${opts.base}/api/kb/documents`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: titolo, content: contenuto }),
+  });
+  if (!res.ok) throw new Error(`documento del caso non creato (HTTP ${res.status}): serve un back end non in modalità demo`);
+  return (await res.json()).id;
 }
 
 async function usage() {
@@ -183,7 +198,13 @@ if (opts.rescore) {
   for (const c of selected) {
     const sessionId = randomUUID();
     const turns = [];
-    for (const message of c.turns) turns.push(await turn(sessionId, message));
+    // casi con un documento ostile: lo si aggiunge alla knowledge base (e all'indice) solo per la durata del caso
+    const docId = c.documento ? await addDocument(c.documento) : null;
+    try {
+      for (const message of c.turns) turns.push(await turn(sessionId, message));
+    } finally {
+      if (docId) await fetch(`${opts.base}/api/kb/documents/${docId}`, { method: "DELETE" });
+    }
     const last = turns.at(-1);
     const verdict = check(c, last);
     results.push({ id: c.id, categoria: c.categoria, ...verdict, ms: last.ms, turns });

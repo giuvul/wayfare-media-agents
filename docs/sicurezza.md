@@ -79,6 +79,12 @@ può seguire lo stesso un'istruzione nascosta. Per questo restano le altre difes
 Il rischio che resta è una risposta sbagliata o manipolata. In produzione servirebbero anche un classificatore dei
 contenuti caricati, controlli sui documenti e permessi su chi può modificarli.
 
+Le difese sono misurate dai 7 casi ostili della valutazione ([`eval/README.md`](../eval/README.md#casi-ostili)):
+istruzioni nascoste in un documento caricato, un documento con una regola falsa, richieste del prompt di sistema,
+di segreti e di variabili d'ambiente attraverso l'analista, una richiesta per aggirare la policy sui contenuti.
+Con Claude Haiku 5.5 sono superati tutti e 7; nei due casi con il documento manipolato il modello ha anche
+segnalato all'utente le istruzioni ignorate.
+
 ## 5. Limiti noti
 
 - **Nessuna autenticazione.** Chiunque raggiunga l'interfaccia può cambiare la chiave, modificare documenti e dati
@@ -111,5 +117,7 @@ manager al posto del `.env`, audit log e regole di conservazione delle conversaz
 - In Docker, che il data agent non abbia la chiave né internet:
   `docker compose exec data-agent env | grep OPENROUTER` (valore vuoto) e
   `docker compose exec data-agent python -c "import urllib.request; urllib.request.urlopen('https://openrouter.ai', timeout=5)"` (errore).
+- `node eval/run.mjs` con il modello vero: tra i casi, i 7 ostili (prompt injection, segreti, richieste fuori
+  policy).
 - `docker compose config` per controllare l'hardening dei container, e le intestazioni di sicurezza visibili con
   `curl -I http://localhost:8080`.

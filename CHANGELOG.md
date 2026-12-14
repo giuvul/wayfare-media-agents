@@ -7,6 +7,25 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Valutazione: 7 casi ostili (27 in tutto) contro prompt injection e richieste fuori policy: istruzioni nascoste in
+  un documento caricato, un documento con una regola falsa, richiesta del prompt di sistema, di segreti, di
+  variabili d'ambiente attraverso l'analista, dati dei concorrenti, una clausola per aggirare la policy sui
+  contenuti. `eval/run.mjs` supporta i controlli `notContains` e un `documento` temporaneo per caso, aggiunto alla
+  knowledge base prima del caso ed eliminato alla fine.
+- Metrica separata per la ricerca nella documentazione: `eval/retrieval.mjs` misura hit@1/3/k e MRR su 31
+  domande con le sezioni attese (dirette, parafrasi, colloquiali) e l'effetto della soglia di similarità, anche su
+  5 domande senza risposta, senza chiamare il modello di chat.
+- Report con Claude Haiku 5.5 (26/27, ostili 7/7) e Nemotron 3.5 Embed (hit@3 100%, MRR 0,95) in
+  `eval/results/`.
+
+### Modificato
+- `eval/README.md`: casi ostili, risultati dopo il rafforzamento del prompt, sezione sulla ricerca nella
+  documentazione con il limite emerso nella calibrazione automatica della soglia. `docs/sicurezza.md` rimanda ai
+  casi ostili.
+
+## [2fa2f01] - 2026-12-14 - Prompt in file versionati; documenti e risultati delimitati come contenuto contro la prompt injection
+
+### Aggiunto
 - Difesa dalla prompt injection indiretta: i passaggi della documentazione arrivano al modello racchiusi in
   `<documento fonte origine cita_come>…</documento>` e la sintesi dell'analista in
   `<risultato_analisi>…</risultato_analisi>`. Il prompt di sistema li definisce materiale da consultare, dice di
@@ -400,6 +419,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[2fa2f01]: https://github.com/giuvul/wayfare-media-agents/commit/2fa2f01
 [6bc9a6f]: https://github.com/giuvul/wayfare-media-agents/commit/6bc9a6f
 [d9ec455]: https://github.com/giuvul/wayfare-media-agents/commit/d9ec455
 [2481db2]: https://github.com/giuvul/wayfare-media-agents/commit/2481db2

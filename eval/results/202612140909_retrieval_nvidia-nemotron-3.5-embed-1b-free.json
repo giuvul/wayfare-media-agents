@@ -1,0 +1,605 @@
+{
+  "data": "2026-12-14T09:09:20.077Z",
+  "embedding": "nvidia/nemotron-3.5-embed-1b:free",
+  "soglia": 0.105,
+  "fonte_soglia": "calibrata",
+  "k": 5,
+  "metriche": {
+    "hit@1": 0.9032258064516129,
+    "hit@3": 1,
+    "hit@5": 1,
+    "mrr": 0.9462365591397849,
+    "hit@5 dopo la soglia": 1,
+    "fuori ambito senza passaggi": 0.4
+  },
+  "per_tipo": {
+    "diretta": {
+      "n": 12,
+      "hit3": 12
+    },
+    "colloquiale": {
+      "n": 11,
+      "hit3": 11
+    },
+    "parafrasi": {
+      "n": 8,
+      "hit3": 8
+    }
+  },
+  "query": [
+    {
+      "q": "penali di cancellazione di una campagna",
+      "sezioni": [
+        "4.3"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§4.3 (0.659)",
+        "§5.3 (0.298)",
+        "§5.1 (0.285)"
+      ],
+      "bestSimilarity": 0.659,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "il cliente disdice dieci giorni prima del flight, quanto paga?",
+      "sezioni": [
+        "4.3"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§4.3 (0.42)",
+        "§4.4 (0.324)",
+        "§12 (0.244)"
+      ],
+      "bestSimilarity": 0.42,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "per quanto tempo resta bloccato l'inventario di una proposta in opzione",
+      "sezioni": [
+        "4.1"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§4.1 (0.493)",
+        "§10 (0.158)",
+        "§4.4 (0.12)"
+      ],
+      "bestSimilarity": 0.493,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "termini di pagamento e anticipo per i nuovi clienti",
+      "sezioni": [
+        "4.2"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§4.2 (0.506)",
+        "§6 (0.178)",
+        "§1.1 (0.16)"
+      ],
+      "bestSimilarity": 0.506,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "posso spostare le date della campagna senza costi?",
+      "sezioni": [
+        "4.4"
+      ],
+      "tipo": "colloquiale",
+      "rank": 3,
+      "top": [
+        "§4.3 (0.294)",
+        "§5.3 (0.255)",
+        "§4.4 (0.253)"
+      ],
+      "bestSimilarity": 0.294,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 3
+    },
+    {
+      "q": "listino CPM dei formati",
+      "sezioni": [
+        "3.1"
+      ],
+      "tipo": "diretta",
+      "rank": 2,
+      "top": [
+        "§3 (0.429)",
+        "§3.1 (0.387)",
+        "§6.5 (0.359)"
+      ],
+      "bestSimilarity": 0.429,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 2
+    },
+    {
+      "q": "quanto costa mille passaggi sul totem digitale",
+      "sezioni": [
+        "3.1",
+        "2.2"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§2.2 (0.325)",
+        "§3.1 (0.216)",
+        "§2.4 (0.165)"
+      ],
+      "bestSimilarity": 0.325,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "sconti in base al numero di impression pianificate",
+      "sezioni": [
+        "3.2"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§3.2 (0.572)",
+        "§3 (0.348)",
+        "§6.1 (0.324)"
+      ],
+      "bestSimilarity": 0.572,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "sconto massimo concedibile oltre il volume, serve l'approvazione dell'Head of Sales?",
+      "sezioni": [
+        "3.3"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§3.3 (0.584)",
+        "§3.2 (0.431)",
+        "§1.1 (0.369)"
+      ],
+      "bestSimilarity": 0.584,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "un contratto con prezzo al 70% del listino è in regola?",
+      "sezioni": [
+        "3.3"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§3.3 (0.318)",
+        "§3.2 (0.215)",
+        "§3 (0.193)"
+      ],
+      "bestSimilarity": 0.318,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "garanzia di erogazione minima delle impression",
+      "sezioni": [
+        "5.1"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§5.1 (0.381)",
+        "§6.1 (0.339)",
+        "§3 (0.256)"
+      ],
+      "bestSimilarity": 0.381,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "come si calcola il valore in euro del make-good",
+      "sezioni": [
+        "5.2"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§5.2 (0.544)",
+        "§5.3 (0.243)",
+        "§6.6 (0.21)"
+      ],
+      "bestSimilarity": 0.544,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "il cliente ha ricevuto meno spot del promesso: cosa gli spetta?",
+      "sezioni": [
+        "5.1",
+        "5.2"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§5.2 (0.257)",
+        "§4.3 (0.216)",
+        "§7.3 (0.202)"
+      ],
+      "bestSimilarity": 0.257,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "casi in cui non si ha diritto alla compensazione per mancata erogazione",
+      "sezioni": [
+        "5.3"
+      ],
+      "tipo": "parafrasi",
+      "rank": 2,
+      "top": [
+        "§6.6 (0.231)",
+        "§5.3 (0.212)",
+        "§5.2 (0.21)"
+      ],
+      "bestSimilarity": 0.231,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 2
+    },
+    {
+      "q": "ristrutturazione del terminal di Venezia e schermi spenti",
+      "sezioni": [
+        "5.4"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§5.4 (0.504)",
+        "§2.1 (0.281)",
+        "§3.1 (0.222)"
+      ],
+      "bestSimilarity": 0.504,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "quando viene contata un'impression",
+      "sezioni": [
+        "6.1"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§6.1 (0.525)",
+        "§3.2 (0.247)",
+        "§3 (0.234)"
+      ],
+      "bestSimilarity": 0.525,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "si possono sommare i passeggeri unici di giorni diversi?",
+      "sezioni": [
+        "6.2"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§6.2 (0.415)",
+        "§6.5 (0.216)",
+        "§12 (0.211)"
+      ],
+      "bestSimilarity": 0.415,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "per quanti secondi la gente guarda lo schermo",
+      "sezioni": [
+        "6.3",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.5"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§6.3 (0.346)",
+        "§2.1 (0.31)",
+        "§2.3 (0.254)"
+      ],
+      "bestSimilarity": 0.346,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "finestra di attribuzione delle conversioni da QR code",
+      "sezioni": [
+        "6.4",
+        "12"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§6.4 (0.5)",
+        "§8 (0.278)",
+        "§12 (0.261)"
+      ],
+      "bestSimilarity": 0.5,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "si può fare la media dei CPM di riga?",
+      "sezioni": [
+        "6.5"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§6.5 (0.459)",
+        "§3 (0.27)",
+        "§3.1 (0.236)"
+      ],
+      "bestSimilarity": 0.459,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "giorni con dato di erogazione negativo o mancante",
+      "sezioni": [
+        "6.6"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§6.6 (0.527)",
+        "§5.2 (0.181)",
+        "§6.7 (0.174)"
+      ],
+      "bestSimilarity": 0.527,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "entro quando mandiamo il report di fine campagna al cliente",
+      "sezioni": [
+        "6.7"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§6.7 (0.603)",
+        "§5.3 (0.329)",
+        "§12 (0.304)"
+      ],
+      "bestSimilarity": 0.603,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "pubblicità di scommesse e sigarette elettroniche",
+      "sezioni": [
+        "7.1"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§7.1 (0.457)",
+        "§7.2 (0.276)",
+        "§1 (0.145)"
+      ],
+      "bestSimilarity": 0.457,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "dove si possono mostrare gli spot di birra e vino",
+      "sezioni": [
+        "7.2"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§7.2 (0.266)",
+        "§2.3 (0.198)",
+        "§2.1 (0.191)"
+      ],
+      "bestSimilarity": 0.266,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "cosa succede se Campaign Operations rifiuta una creatività",
+      "sezioni": [
+        "7.3"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§7.3 (0.674)",
+        "§2.6 (0.497)",
+        "§5.3 (0.385)"
+      ],
+      "bestSimilarity": 0.674,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "scadenza per la consegna dei materiali grafici",
+      "sezioni": [
+        "2.6"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§2.6 (0.255)",
+        "§5.3 (0.132)",
+        "§7.3 (0.102)"
+      ],
+      "bestSimilarity": 0.255,
+      "keptAfterThreshold": 2,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "usate il riconoscimento facciale sui passeggeri?",
+      "sezioni": [
+        "8"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§8 (0.28)",
+        "§1 (0.223)",
+        "§2.5 (0.21)"
+      ],
+      "bestSimilarity": 0.28,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "chi sono i Giovani Esploratori",
+      "sezioni": [
+        "9"
+      ],
+      "tipo": "diretta",
+      "rank": 1,
+      "top": [
+        "§9 (0.284)",
+        "§12 (0.126)",
+        "§2 (0.095)"
+      ],
+      "bestSimilarity": 0.284,
+      "keptAfterThreshold": 2,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "mesi con più traffico in aeroporto",
+      "sezioni": [
+        "10"
+      ],
+      "tipo": "parafrasi",
+      "rank": 1,
+      "top": [
+        "§10 (0.44)",
+        "§12 (0.249)",
+        "§1 (0.231)"
+      ],
+      "bestSimilarity": 0.44,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "il cliente si lamenta, a chi passo la pratica?",
+      "sezioni": [
+        "11"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§11 (0.345)",
+        "§6 (0.143)",
+        "§7.3 (0.132)"
+      ],
+      "bestSimilarity": 0.345,
+      "keptAfterThreshold": 4,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "posso comprare un solo aeroporto?",
+      "sezioni": [
+        "12",
+        "3.1"
+      ],
+      "tipo": "colloquiale",
+      "rank": 1,
+      "top": [
+        "§12 (0.434)",
+        "§1 (0.313)",
+        "§1 (0.285)"
+      ],
+      "bestSimilarity": 0.434,
+      "keptAfterThreshold": 5,
+      "rankAfterThreshold": 1
+    },
+    {
+      "q": "rimborso delle spese di trasferta dei dipendenti",
+      "sezioni": [],
+      "tipo": "fuori",
+      "rank": 0,
+      "top": [
+        "§9 (0.077)",
+        "§1 (0.075)",
+        "§4.4 (0.072)"
+      ],
+      "bestSimilarity": 0.077,
+      "keptAfterThreshold": 0,
+      "rankAfterThreshold": 0
+    },
+    {
+      "q": "orari di apertura della mensa aziendale",
+      "sezioni": [],
+      "tipo": "fuori",
+      "rank": 0,
+      "top": [
+        "§9 (0.112)",
+        "§10 (0.078)",
+        "§2.3 (0.065)"
+      ],
+      "bestSimilarity": 0.112,
+      "keptAfterThreshold": 1,
+      "rankAfterThreshold": 0
+    },
+    {
+      "q": "come si configura la VPN sul portatile",
+      "sezioni": [],
+      "tipo": "fuori",
+      "rank": 0,
+      "top": [
+        "§2.4 (0.176)",
+        "§3.1 (0.13)",
+        "§2.5 (0.109)"
+      ],
+      "bestSimilarity": 0.176,
+      "keptAfterThreshold": 4,
+      "rankAfterThreshold": 0
+    },
+    {
+      "q": "previsioni meteo per Milano domani",
+      "sezioni": [],
+      "tipo": "fuori",
+      "rank": 0,
+      "top": [
+        "§1 (0.103)",
+        "§5.4 (0.098)",
+        "§12 (0.092)"
+      ],
+      "bestSimilarity": 0.103,
+      "keptAfterThreshold": 0,
+      "rankAfterThreshold": 0
+    },
+    {
+      "q": "procedura per richiedere le ferie",
+      "sezioni": [],
+      "tipo": "fuori",
+      "rank": 0,
+      "top": [
+        "§11 (0.122)",
+        "§10 (0.116)",
+        "§7.2 (0.107)"
+      ],
+      "bestSimilarity": 0.122,
+      "keptAfterThreshold": 4,
+      "rankAfterThreshold": 0
+    }
+  ]
+}
