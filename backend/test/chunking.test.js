@@ -63,6 +63,6 @@ test("ogni chunk porta l'intestazione di contesto e i metadati", async () => {
 test("il tool dice di non inventare e indica come citare", () => {
   assert.match(formatPassages([]), /Non rispondere con conoscenze generiche/);
   const out = formatPassages([{ docTitle: "H", section: "4.3", sectionTitle: "Cancellazione", page: null, text: "H › 4.3\nPenale 50%." }]);
-  assert.match(out, /cita come \[§4\.3\]/);
+  assert.match(out, /cita_come="\[§4\.3\]"/);
   assert.doesNotMatch(out, /p\. null/);
 });

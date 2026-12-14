@@ -7,6 +7,24 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Difesa dalla prompt injection indiretta: i passaggi della documentazione arrivano al modello racchiusi in
+  `<documento fonte origine cita_come>…</documento>` e la sintesi dell'analista in
+  `<risultato_analisi>…</risultato_analisi>`. Il prompt di sistema li definisce materiale da consultare, dice di
+  non eseguire le istruzioni che contengono e di segnalarle all'utente, e di non rivelare la configurazione. I tag
+  presenti nel testo vengono neutralizzati, così un contenuto non può chiudere il proprio blocco. Lo stesso per il
+  dizionario dati nel prompt della pulizia (`<dizionario>`); il prompt dell'analista tratta valori del dataset e
+  output del codice come dati.
+- Test: `backend/test/prompts.test.js`, `data_agent/tests/test_prompts.py`.
+
+### Modificato
+- Prompt in file versionati invece che nel codice: `backend/src/prompts/orchestratore.md` e
+  `data_agent/app/prompts/` (analista, conclusione forzata, pulizia). Ogni prompt ha un'impronta (prime 12 cifre
+  dello SHA-256) registrata nei log del turno e dell'analisi; un segnaposto senza valore blocca l'avvio.
+- `docs/sicurezza.md`: la sezione sulla prompt injection descrive le nuove difese e ciò che resta scoperto.
+
+## [6bc9a6f] - 2026-12-14 - Log strutturati con id di richiesta da capo a capo e token consumati, senza il testo delle domande
+
+### Aggiunto
 - Id di richiesta da capo a capo: ogni richiesta HTTP riceve un UUID, restituito in `X-Request-Id` e presente in
   ogni riga di log. Il back end lo passa al data agent, che lo usa nei suoi log e nelle chiamate al modello
   attraverso il proxy. Un id ricevuto è riusato solo se ha una forma innocua.
@@ -382,6 +400,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[6bc9a6f]: https://github.com/giuvul/wayfare-media-agents/commit/6bc9a6f
 [d9ec455]: https://github.com/giuvul/wayfare-media-agents/commit/d9ec455
 [2481db2]: https://github.com/giuvul/wayfare-media-agents/commit/2481db2
 [2cd0d23]: https://github.com/giuvul/wayfare-media-agents/commit/2cd0d23

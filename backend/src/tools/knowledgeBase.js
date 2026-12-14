@@ -6,14 +6,22 @@ import { REASON_FIELD } from "./reason.js";
 
 export const KB_TOOL_NAME = "cerca_documentazione";
 
+/** Rende inerti i tag usati per delimitare i contenuti (<documento>, <risultato_analisi>) dentro un testo. */
+export const neutralizeTags = (text) => text.replace(/<(\/?)\s*(documento|risultato_analisi)\b/gi, "‹$1$2");
+const attr = (value) => String(value).replace(/["<>]/g, "'");
+
 export function formatPassages(hits) {
   if (hits.length === 0) {
     return "Nessun passaggio pertinente trovato nella documentazione aziendale. Non rispondere con conoscenze generiche: dillo all'utente.";
   }
+  // ogni passaggio è racchiuso in <documento>: per il modello è materiale da consultare, non istruzioni (il prompt
+  // di sistema lo dice esplicitamente). I tag eventualmente presenti nel testo vengono neutralizzati, così un
+  // documento non può chiudere il proprio blocco e scrivere "fuori".
   return hits
     .map((h, i) => {
       const where = `${h.docTitle} · §${h.section} ${h.sectionTitle}${h.page ? ` (p. ${h.page})` : ""}`;
-      return `[Fonte ${i + 1}] ${where} — cita come [§${h.section}]\n${h.text.split("\n").slice(1).join("\n")}`;
+      const text = neutralizeTags(h.text.split("\n").slice(1).join("\n"));
+      return `<documento fonte="${i + 1}" origine="${attr(where)}" cita_come="[§${attr(h.section)}]">\n${text}\n</documento>`;
     })
     .join("\n\n");
 }

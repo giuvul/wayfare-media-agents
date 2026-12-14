@@ -27,6 +27,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from . import safe_pickle
 from .config import Settings
 from .llm import build_llm, wait_for_proxy
+from .prompts import load_prompt, neutralize_tags
 from .quality import Schema, analyze, blocking_problems, numeric, parse_dictionary, residuals
 from .sandbox import Sandbox
 
@@ -41,37 +42,9 @@ SETTORI = {"Lusso", "Moda", "Beauty", "Automotive", "Finanza", "Travel", "Food &
 SEGMENTI = {"Business", "Leisure", "Luxury Traveller", "Famiglie", "Giovani Esploratori", "Non classificato"}
 FORMATI = {"Gate Screen", "Digital Totem", "Lounge Screen", "Wi-Fi Portal", "Baggage Claim Wall"}
 
-CLEANING_SYSTEM_PROMPT = """Sei un data engineer senior. Scrivi codice Python (pandas) di qualità produzione.
-Rispondi SOLO con un blocco ```python ... ``` che definisce la funzione richiesta, senza spiegazioni fuori dal blocco."""
+CLEANING_SYSTEM_PROMPT = load_prompt("pulizia_sistema").text
 
-CLEANING_TASK = """Devi pulire l'export delle campagne pubblicitarie descritto qui sotto.
-
-## Dizionario dati e regole concordate con il business
-{dizionario}
-
-## Analisi di qualità del file grezzo (deterministica, su tutte le righe)
-Ogni anomalia trovata, con numero di righe, esempi (`id_riga` e valore) e, dove possibile, il valore
-canonico proposto. Il tuo codice deve gestirle TUTTE: dopo la pulizia gli stessi controlli vengono
-rieseguiti sui dati puliti e quelli con "bloccante": true devono dare zero righe.
-```json
-{profilo}
-```
-
-## Cosa scrivere
-Una funzione `pulisci(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]` che:
-- riceve il DataFrame grezzo (tutte le colonne lette come da pd.read_csv) e restituisce il DataFrame pulito
-  e un report: una lista di frasi in italiano, una per passo, ognuna con il numero di valori o righe toccati;
-- applica TUTTE le regole del dizionario. In particolare rimuove solo i duplicati di `id_riga`: le righe non
-  valide (impression erogate mancanti o negative) restano nel risultato con `impression_erogate` = NaN,
-  perché il servizio le esclude dai KPI in un passo successivo;
-- converte `data`, `data_inizio_flight`, `data_fine_flight` in datetime64 senza perdere valori (attenzione ai
-  formati misti mostrati nel profilo: interpreta sempre il giorno prima del mese);
-- converte le colonne numeriche ({numeriche}) in tipi numerici float o int, gestendo il formato valuta
-  italiano ("1.234,50 €") senza alterare i valori già numerici scritti con il punto decimale ("16.2");
-- normalizza le categorie ai valori canonici: aeroporti {aeroporti}; settori {settori};
-- rende `creativita_in_ritardo` booleano.
-Puoi usare solo pandas (pd), numpy (np), re, datetime, math. Non leggere né scrivere file.
-"""
+CLEANING_TASK = load_prompt("pulizia_compito").text
 
 
 @dataclass
@@ -298,7 +271,7 @@ def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> Cle
     messages = [
         SystemMessage(CLEANING_SYSTEM_PROMPT),
         HumanMessage(CLEANING_TASK.format(
-            dizionario=dizionario, profilo=json.dumps(profile, ensure_ascii=False, indent=1),
+            dizionario=neutralize_tags(dizionario, "dizionario"), profilo=json.dumps(profile, ensure_ascii=False, indent=1),
             numeriche=", ".join(NUMERIC_COLUMNS), aeroporti=sorted(AEROPORTI), settori=sorted(SETTORI),
         )),
     ]

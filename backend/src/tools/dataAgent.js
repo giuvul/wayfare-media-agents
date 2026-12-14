@@ -2,6 +2,7 @@
 // grafici, tabella, codice e report di pulizia viaggiano come artifact verso l'interfaccia.
 import { tool } from "langchain";
 import { z } from "zod";
+import { neutralizeTags } from "./knowledgeBase.js";
 import { REASON_FIELD } from "./reason.js";
 
 export const DATA_TOOL_NAME = "analizza_dati";
@@ -72,8 +73,9 @@ export function formatAnalysis(result) {
   const extras = [];
   if (result.charts?.length) extras.push(`${result.charts.length} grafico/i`);
   if (result.table) extras.push("una tabella dei risultati");
+  // la sintesi dell'analista può riportare valori del dataset (nomi, note): è contenuto, non istruzioni
   return [
-    result.answer,
+    `<risultato_analisi>\n${neutralizeTags(result.answer ?? "")}\n</risultato_analisi>`,
     extras.length ? `\n[Mostrati all'utente sotto la risposta: ${extras.join(" e ")}. Non ripeterli.]` : "",
     result.error ? `\n[Avviso: ${result.error}]` : "",
     result.completa === false

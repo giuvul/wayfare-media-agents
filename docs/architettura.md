@@ -101,6 +101,10 @@ sequenceDiagram
   numeri → analista, regola applicata ai dati → prima la regola con le sue **esclusioni**, poi l'analisi con la
   regola scritta per esteso. Il compito per l'analista deve essere autosufficiente, perché l'analista non ha
   memoria della conversazione.
+- Il prompt di sistema sta in `backend/src/prompts/orchestratore.md` (quelli del data agent in
+  `data_agent/app/prompts/`): si modifica come testo, senza toccare il codice, e la sua impronta (SHA-256 abbreviato)
+  compare nei log di ogni turno. I risultati degli strumenti arrivano al modello delimitati come contenuto
+  (`<documento>`, `<risultato_analisi>`), non come istruzioni: vedi [sicurezza.md](sicurezza.md#4-prompt-injection).
 - Gli strumenti restituiscono `content_and_artifact`: il testo va al modello, i dati strutturati (fonti,
   grafici, tabelle) vanno all'interfaccia senza passare dal modello.
 - Middleware: limite di chiamate al modello per turno (niente loop), retry sugli errori transitori del provider,

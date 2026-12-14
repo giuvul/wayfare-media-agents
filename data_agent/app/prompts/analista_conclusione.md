@@ -1,0 +1,1 @@
+Hai esaurito i passi o il tempo a disposizione: non eseguire altro codice. Scrivi ora la risposta finale usando SOLO i risultati già ottenuti negli output precedenti. Se il calcolo è incompleto, dillo chiaramente e indica cosa manca.

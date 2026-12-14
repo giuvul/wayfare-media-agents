@@ -4,7 +4,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 
-import { runTurn } from "../agent.js";
+import { PROMPT_VERSION, runTurn } from "../agent.js";
 import { userFacingError } from "../errors.js";
 
 const ChatRequest = z.object({
@@ -108,6 +108,7 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
         status: assistant.status,
         durationMs: assistant.durationMs,
         model: requestedModel,
+        prompt: PROMPT_VERSION,
         questionChars: message.length,
         tools: (assistant.steps ?? []).map((s) => `${s.tool}:${s.ok === false ? "errore" : "ok"}`),
         tokens: usage,
