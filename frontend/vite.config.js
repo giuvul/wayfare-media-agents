@@ -13,5 +13,7 @@ export default defineConfig(({ mode }) => {
       proxy: { "/api": { target: backend, changeOrigin: true } },
     },
     preview: { proxy: { "/api": { target: backend, changeOrigin: true } } },
+    // test dei componenti (npm test): jsdom al posto del browser; i test senza DOM restano su node --test
+    test: { environment: "jsdom", include: ["test/components/**/*.test.jsx"], setupFiles: ["test/components/setup.js"] },
   };
 });

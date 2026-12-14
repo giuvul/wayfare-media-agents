@@ -6,6 +6,22 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Test dei componenti con Vitest, Testing Library e jsdom (`frontend/test/components/`): conversazione in
+  caricamento, in errore, nuova (benvenuto e domande suggerite), nella demo pubblica (domande rimaste); risposta in
+  corso, interrotta, fallita e completa con la citazione che apre il documento giusto; notifiche al posto di
+  `window.alert`; Impostazioni in caricamento, in errore e in sola lettura nella demo. Un test conta i render:
+  dieci token nello stesso frame producono un solo aggiornamento della conversazione, e la barra laterale si
+  ridisegna solo all'inizio e alla fine del turno.
+- Test end-to-end con Playwright (`frontend/e2e/`, `npm run test:e2e`): domanda → ragionamento con la ricerca →
+  risposta con citazione → pannello del documento sulla sezione citata → conversazione ricaricata dal server. Il
+  back end è quello vero con il modello finto dei test (`e2e/server.mjs`): nessuna chiamata esterna.
+
+### Modificato
+- `npm test` del front end esegue anche i test dei componenti.
+
+## [dbffd2f] - 2026-12-14 - Front end: chat in uno store testabile, token per frame, dati con TanStack Query, notifiche al posto di alert
+
 ### Modificato
 - Front end diviso per responsabilità: `App.jsx` compone solo le viste. La logica della chat è in `chat/reducer.js`
   (funzione pura che applica gli eventi del turno) e `chat/store.js` (invio, streaming, interruzione, nuovo
@@ -442,6 +458,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[dbffd2f]: https://github.com/giuvul/wayfare-media-agents/commit/dbffd2f
 [b4bb4ba]: https://github.com/giuvul/wayfare-media-agents/commit/b4bb4ba
 [2fa2f01]: https://github.com/giuvul/wayfare-media-agents/commit/2fa2f01
 [6bc9a6f]: https://github.com/giuvul/wayfare-media-agents/commit/6bc9a6f

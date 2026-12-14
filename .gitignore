@@ -28,3 +28,7 @@ data_agent/cache/
 Thumbs.db
 .vscode/
 .idea/
+
+# Test end-to-end (Playwright)
+frontend/test-results/
+frontend/playwright-report/

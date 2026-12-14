@@ -211,7 +211,8 @@ Note:
 
 ```bash
 (cd backend && npm test)        # orchestratore (modello finto), API, RAG, persistenza, embedding, concorrenza
-(cd frontend && npm test)       # stato della chat (reducer e store, senza DOM), parser SSE, citazioni, formattazione
+(cd frontend && npm test)       # stato della chat senza DOM, componenti in jsdom (caricamento, errore, interrotta, demo), SSE, citazioni
+(cd frontend && npx playwright install chromium && npm run test:e2e)   # nel browser: domanda → ragionamento → citazione → documento
 (cd data_agent && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest)   # sandbox, qualità, API, errori del dataset, concorrenza
 (cd data_agent && .venv/bin/pytest -m llm)    # opzionale, con il back end avviato: chiama davvero il modello e confronta con il ground truth
 ```
@@ -221,7 +222,9 @@ Lint: `npm run lint` in `backend/` e `frontend/` (ESLint, con le regole degli ho
 `requirements-dev.txt` e non entrano nell'immagine Docker.
 
 I test predefiniti non usano la rete né consumano crediti: il back end usa un modello finto deterministico
-(`backend/test/fakeModel.js`) che simula anche lo streaming. Il dataset ha un ground truth
+(`backend/test/fakeModel.js`) che simula anche lo streaming. Lo stesso modello finto alimenta il test
+end-to-end: `frontend/e2e/server.mjs` avvia il back end vero con il modello finto e una ricerca che restituisce la
+sezione §4.3 dell'handbook, e Playwright usa l'interfaccia servita da Vite. Il dataset ha un ground truth
 (`data/generator/ground_truth.json`) con il numero di anomalie iniettate e i KPI attesi, usato per verificare
 sia la pulizia sia l'analisi della qualità.
 

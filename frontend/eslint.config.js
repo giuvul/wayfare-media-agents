@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist"] },
+  { ignores: ["dist", "test-results", "playwright-report"] },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],
@@ -24,5 +24,5 @@ export default [
       eqeqeq: ["error", "smart"],
     },
   },
-  { files: ["test/**/*.js", "vite.config.js", "eslint.config.js"], languageOptions: { globals: globals.node } },
+  { files: ["test/**/*.{js,jsx}", "e2e/**/*.{js,mjs}", "vite.config.js", "eslint.config.js", "playwright.config.js"], languageOptions: { globals: globals.node } },
 ];
