@@ -37,6 +37,9 @@ export default memo(function Message({ message, onOpenDoc }) {
         {!live && analyses.map((step) => <AnalysisCard key={step.id} artifact={step.artifact} />)}
         {!live && sources.length > 0 && <Sources sources={sources} onOpenDoc={onOpenDoc} />}
         {!live && <ModelInfo generations={message.generations} requested={message.requestedModel} retry={Boolean(message.startedAt)} />}
+        {message.cached && (
+          <p className="served-model">Risposta già data alla stessa domanda: ripresa dalla cache, senza nuove chiamate al modello</p>
+        )}
       </div>
     </div>
   );

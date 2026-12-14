@@ -4,7 +4,8 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 
-import { PROMPT_VERSION, runTurn } from "../agent.js";
+import { PROMPT_VERSION, recordExchange, runTurn } from "../agent.js";
+import { isCacheable } from "../answerCache.js";
 import { userFacingError } from "../errors.js";
 
 const ChatRequest = z.object({
@@ -12,7 +13,7 @@ const ChatRequest = z.object({
   sessionId: z.uuid("sessionId deve essere un UUID."),
 });
 
-export function chatRouter({ config, getAgent, checkpointer, conversations, activeSessions, settings, shutdownSignal }) {
+export function chatRouter({ config, getAgent, checkpointer, conversations, activeSessions, settings, shutdownSignal, answerCache }) {
   const router = express.Router();
   router.use(express.json({ limit: "16kb" }));
   const limiter = rateLimit({
@@ -52,7 +53,15 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
     let heartbeat = null;
     let conversation = null;
     let usage = null;
+    let cacheKey = null;
+    let cache = "no"; // esito per il log: "no" (non applicabile), "miss", "hit"
     try {
+      // solo la prima domanda di una conversazione: un seguito dipende dalla cronologia
+      const firstQuestion = !conversations.get(sessionId) || conversations.messages(sessionId).length === 0;
+      if (answerCache?.enabled && firstQuestion) {
+        cacheKey = await answerCache.keyFor(message);
+        if (cacheKey) cache = "miss";
+      }
       conversation = conversations.ensure(sessionId, message);
       conversations.addMessage(sessionId, { id: randomUUID(), role: "user", text: message });
     } catch (err) {
@@ -72,21 +81,31 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
     }
 
     try {
-      const result = await runTurn({
-        agent: await getAgent(),
-        checkpointer,
-        sessionId,
-        message,
-        signal,
-        deadline: started + config.CHAT_TIMEOUT_MS,
-        requestId: req.id,
-        onEvent: (event, data) => {
-          track(event, data);
-          send(event, event === "final" ? { ...data, requestedModel } : data);
-        },
-      });
-      Object.assign(assistant, { text: result.answer, steps: result.steps, generations: result.generations });
-      usage = result.usage;
+      const cached = answerCache?.get(cacheKey);
+      if (cached) {
+        cache = "hit";
+        // la risposta entra anche nella memoria dell'agente: i seguiti hanno il contesto della prima domanda
+        await recordExchange({ agent: await getAgent(), sessionId, message, answer: cached.text });
+        Object.assign(assistant, { text: cached.text, steps: cached.steps, cached: true });
+        send("final", { answer: cached.text, steps: cached.steps, generations: [], requestedModel, cached: true });
+      } else {
+        const result = await runTurn({
+          agent: await getAgent(),
+          checkpointer,
+          sessionId,
+          message,
+          signal,
+          deadline: started + config.CHAT_TIMEOUT_MS,
+          requestId: req.id,
+          onEvent: (event, data) => {
+            track(event, data);
+            send(event, event === "final" ? { ...data, requestedModel } : data);
+          },
+        });
+        Object.assign(assistant, { text: result.answer, steps: result.steps, generations: result.generations });
+        usage = result.usage;
+        if (cacheKey && isCacheable(assistant)) answerCache.set(cacheKey, assistant);
+      }
     } catch (err) {
       const stopped = clientGone.signal.aborted;
       const restarting = shutdownSignal?.aborted;
@@ -112,6 +131,7 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
         questionChars: message.length,
         tools: (assistant.steps ?? []).map((s) => `${s.tool}:${s.ok === false ? "errore" : "ok"}`),
         tokens: usage,
+        cache,
       }, "turno di chat concluso");
       try {
         conversations.addMessage(sessionId, assistant);
@@ -122,7 +142,7 @@ export function chatRouter({ config, getAgent, checkpointer, conversations, acti
 
     if (wantsStream) return res.end();
     if (assistant.status === "error") return res.status(500).json({ error: assistant.error });
-    return res.json({ answer: assistant.text, steps: assistant.steps, generations: assistant.generations, requestedModel, conversation });
+    return res.json({ answer: assistant.text, steps: assistant.steps, generations: assistant.generations, requestedModel, conversation, ...(assistant.cached ? { cached: true } : {}) });
   });
 
   return router;

@@ -83,6 +83,12 @@ describe("Message", () => {
     expect(screen.getByRole("button", { name: /Ragionamento · 1 passaggio/ })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("dalla cache: lo dice, senza la verifica del modello effettivo", () => {
+    msg({ text: "Penale del 50% [§4.3].", steps: [kbStep], cached: true, generations: [] });
+    expect(screen.getByText(/ripresa dalla cache, senza nuove chiamate al modello/)).toBeInTheDocument();
+    expect(screen.queryByText(/Verifica del modello effettivo/)).not.toBeInTheDocument();
+  });
+
   it("completa: la citazione apre il documento da cui viene la sezione; il ragionamento si riapre", async () => {
     const onOpenDoc = vi.fn();
     msg({ text: "Penale del 50% [§4.3].", steps: [kbStep], durationMs: 3400, onOpenDoc });

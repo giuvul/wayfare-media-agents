@@ -51,6 +51,17 @@ export function createApp(deps) {
   app.use("/api", demoRouter({ demo }));
   if (demo.enabled || demo.turnstile) app.post("/api/chat", demo.chat);
 
+  // una modifica riuscita a documenti, dati, dizionario, impostazioni o embedding rende superate le risposte in cache
+  if (deps.answerCache) {
+    app.use("/api", (req, res, next) => {
+      if (req.method !== "GET" && /^\/(kb|settings|embeddings)(\/|$)/.test(req.path)) {
+        res.on("finish", () => {
+          if (res.statusCode < 400 && deps.answerCache.clear() > 0) req.log.info("cache delle risposte svuotata");
+        });
+      }
+      next();
+    });
+  }
   app.use("/api", chatRouter({ ...deps, activeSessions }));
   app.use("/api", conversationsRouter({ ...deps, activeSessions, demo }));
   app.use("/api", settingsRouter(deps));

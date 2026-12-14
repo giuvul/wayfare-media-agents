@@ -24,7 +24,7 @@ export function applyEvent(message, event, data, now = Date.now()) {
     case "final":
       return {
         ...message, text: data.answer, steps: data.steps, status: "done", durationMs: now - message.startedAt,
-        generations: data.generations, requestedModel: data.requestedModel,
+        generations: data.generations, requestedModel: data.requestedModel, ...(data.cached ? { cached: true } : {}),
       };
     case "error":
       return { ...message, status: "error", error: data.message, steps: stopSteps(message.steps) };

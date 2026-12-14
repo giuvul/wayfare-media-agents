@@ -7,6 +7,21 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Cache delle risposte alle domande identiche (`backend/src/answerCache.js`, tabella `answer_cache` in SQLite):
+  la prima domanda di una conversazione, se uguale a una già risposta a meno di maiuscole, spazi e punteggiatura
+  finale, riceve la stessa risposta con fonti e passaggi, senza chiamare modello né strumenti (prova con Haiku:
+  da 3,9 s e 7.400 token a 61 ms e zero token). La chiave include modello, impostazioni, prompt, ricerca e
+  dataset; ogni modifica riuscita a contenuti o impostazioni svuota la cache; scadenza `ANSWER_CACHE_TTL_HOURS`
+  (24 ore, 0 = disattivata) e al massimo 500 voci. I seguiti non usano mai la cache, ma la risposta servita entra
+  nella memoria dell'agente. Restano fuori risposte con errori, strumenti falliti o analisi interrotte.
+- L'interfaccia indica le risposte riprese dalla cache; il log del turno registra `cache: hit | miss | no`.
+- Test: `backend/test/answerCache.test.js` (normalizzazione, chiave, scadenza, limite di voci, risposta dalla
+  cache senza chiamare il modello, seguito con il contesto, invalidazione dopo una modifica).
+- `docs/architettura.md` (persistenza e cache), `docs/sicurezza.md` (risposte condivise), `.env.example`.
+
+## [f1f0a47] - 2026-12-14 - Test del front end: componenti in jsdom e percorso end-to-end con Playwright e il modello finto
+
+### Aggiunto
 - Test dei componenti con Vitest, Testing Library e jsdom (`frontend/test/components/`): conversazione in
   caricamento, in errore, nuova (benvenuto e domande suggerite), nella demo pubblica (domande rimaste); risposta in
   corso, interrotta, fallita e completa con la citazione che apre il documento giusto; notifiche al posto di
@@ -458,6 +473,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[f1f0a47]: https://github.com/giuvul/wayfare-media-agents/commit/f1f0a47
 [dbffd2f]: https://github.com/giuvul/wayfare-media-agents/commit/dbffd2f
 [b4bb4ba]: https://github.com/giuvul/wayfare-media-agents/commit/b4bb4ba
 [2fa2f01]: https://github.com/giuvul/wayfare-media-agents/commit/2fa2f01

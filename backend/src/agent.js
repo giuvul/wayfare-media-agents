@@ -6,7 +6,7 @@ import {
   modelCallLimitMiddleware,
   modelRetryMiddleware,
 } from "langchain";
-import { AIMessage, AIMessageChunk, ToolMessage } from "@langchain/core/messages";
+import { AIMessage, AIMessageChunk, HumanMessage, ToolMessage } from "@langchain/core/messages";
 import { MemorySaver } from "@langchain/langgraph";
 
 import { DATA_TOOL_NAME } from "./tools/dataAgent.js";
@@ -92,6 +92,14 @@ export function addUsage(sum, usage) {
 
 // Testo trattenuto prima di inoltrarlo come risposta: se nel frattempo arriva una chiamata a uno strumento,
 // era un ragionamento e finisce nello step invece che nella risposta. Una frase di ragionamento sta sotto questa soglia.
+/**
+ * Scrive nella memoria dell'agente uno scambio avvenuto senza chiamare il modello (risposta dalla cache): una
+ * domanda di seguito trova la prima domanda e la sua risposta come se il turno fosse stato eseguito.
+ */
+export async function recordExchange({ agent, sessionId, message, answer }) {
+  await agent.updateState({ configurable: { thread_id: sessionId } }, { messages: [new HumanMessage(message), new AIMessage(answer)] });
+}
+
 export const HOLD_CHARS = 160;
 
 /**

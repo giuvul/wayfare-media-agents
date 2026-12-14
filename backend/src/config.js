@@ -49,6 +49,8 @@ const schema = z.object({
   CHAT_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
   CHAT_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(20),
   AGENT_MAX_MODEL_CALLS: z.coerce.number().int().min(2).max(15).default(6),
+  // cache delle risposte alla stessa prima domanda (src/answerCache.js); 0 = disattivata
+  ANSWER_CACHE_TTL_HOURS: z.coerce.number().min(0).default(24),
   // demo pubblica (vedi src/demo.js): sola lettura, limiti di domande e budget giornaliero
   DEMO_MODE: z.enum(["true", "false", "1", "0", ""]).default("false").transform((v) => v === "true" || v === "1"),
   DEMO_QUESTIONS_PER_VISITOR: z.coerce.number().int().positive().default(15),

@@ -242,6 +242,26 @@ La policy è difesa in profondità; il confine di sicurezza è il processo.
 | Vettori | ChromaDB | Una collection per modello di embedding |
 | Dataset pulito, codice e report | `data_agent/cache/` | Rigenerabile; scritture atomiche |
 | Grafici | `data_agent/charts/` | Eliminati con la conversazione, o dopo 7 giorni (`CHARTS_TTL_HOURS`, `charts.py`) |
+| Risposte alla stessa prima domanda | `storage/app.db`, tabella `answer_cache` | 24 ore (`ANSWER_CACHE_TTL_HOURS`), al massimo 500 voci; vedi sotto |
+
+### Cache delle risposte (`backend/src/answerCache.js`)
+
+Le domande frequenti si ripetono uguali ("qual è il listino CPM?", le domande suggerite nella schermata iniziale),
+e ogni ripetizione costava un turno completo: ricerca, eventuale analisi, chiamate al modello. La prima domanda di
+una conversazione, se identica a una già risposta (a meno di maiuscole, spazi e punteggiatura finale), riceve la
+stessa risposta con fonti e passaggi, in qualche decina di millisecondi e senza token. Prova su Claude Haiku 5.5:
+da 3,9 s e 7.400 token a 61 ms e zero token.
+
+- **Solo la prima domanda**: un seguito ("e per Malpensa?") dipende dalla cronologia, quindi non è mai
+  "la stessa domanda". La risposta servita dalla cache entra comunque nella memoria dell'agente
+  (`recordExchange`), così i seguiti hanno il contesto.
+- **Chiave**: hash di domanda normalizzata, modello scelto e versione delle impostazioni, modelli di riserva,
+  impronta del prompt, modello di embedding e soglia, statistiche e origine del dataset pulito (lette dal data
+  agent). Se il data agent è in aggiornamento o non risponde, la cache non si usa.
+- **Invalidazione**: ogni modifica riuscita a documenti, dati, dizionario, impostazioni o modello di embedding
+  svuota la cache (middleware in `app.js`), oltre alla scadenza.
+- **Cosa non entra**: risposte con errori, strumenti falliti o analisi interrotte per limite di passi o tempo.
+- Il log del turno riporta `cache: hit | miss | no`; la risposta ha `cached: true` e l'interfaccia lo dice.
 
 ## 6. Tempi: catena dei timeout e scadenza del turno
 

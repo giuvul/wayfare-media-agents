@@ -1,5 +1,6 @@
 // Punto di avvio: compone le dipendenze (config, archivio, impostazioni, tool, agente) e avvia il server HTTP.
-import { createAgentProvider } from "./agent.js";
+import { createAgentProvider, PROMPT_VERSION } from "./agent.js";
+import { createAnswerCache } from "./answerCache.js";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createEmbeddingService, createEmbeddingSwitcher } from "./embeddings/service.js";
@@ -37,9 +38,25 @@ const getAgent = createAgentProvider({
   checkpointer,
 });
 
+// risposte alla stessa prima domanda: valide finché non cambiano modello, prompt, ricerca o dati
+const answerCache = createAnswerCache({
+  db,
+  ttlMs: config.ANSWER_CACHE_TTL_HOURS * 3_600_000,
+  async context() {
+    const health = await dataAgent.health();
+    if (health.status !== "ready" || health.refreshing) return null; // dati in aggiornamento: niente cache
+    const e = embeddings.current();
+    return {
+      model: settings.get().model, settings: settings.version, fallback: config.LLM_FALLBACK_MODELS, prompt: PROMPT_VERSION,
+      embedding: e.key, threshold: e.minSimilarity, dataset: health.dataset ?? null,
+    };
+  },
+});
+
 const shutdown = new AbortController();
 const app = createApp({
   config, log, getAgent, checkpointer, dataAgent, retriever, conversations, settings, documents, indexer, embeddings, embeddingSwitcher,
+  answerCache,
   shutdownSignal: shutdown.signal,
   generations: createGenerationService({ config, settings }),
 });
