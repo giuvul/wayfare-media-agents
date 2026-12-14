@@ -210,9 +210,9 @@ Note:
 ## Test
 
 ```bash
-(cd backend && npm test)        # orchestratore (modello finto), API, RAG, persistenza, embedding
+(cd backend && npm test)        # orchestratore (modello finto), API, RAG, persistenza, embedding, concorrenza
 (cd frontend && npm test)       # parser SSE, citazioni, formattazione
-(cd data_agent && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest)   # sandbox, qualità, API
+(cd data_agent && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pytest)   # sandbox, qualità, API, errori del dataset, concorrenza
 (cd data_agent && .venv/bin/pytest -m llm)    # opzionale, con il back end avviato: chiama davvero il modello e confronta con il ground truth
 ```
 

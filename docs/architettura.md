@@ -42,7 +42,7 @@ e le immagini dei grafici). Gli indirizzi arrivano da variabili d'ambiente (`DAT
 | Endpoint | Timeout lato back end | Uso |
 |---|---|---|
 | `POST /analyze` | tempo rimasto al turno + margine, al massimo 75 s | Corpo: `task` (3-4000 caratteri), `timeout_s` e `model` (quello delle Impostazioni). La chiave non viaggia mai verso il data agent. Risposta: `answer`, `code`, `charts`, `table`, `cleaning`, `completa`, `generazioni`, `error` |
-| `GET /charts/{id}`, `DELETE /charts/{id}` | 10 s | Grafici di una risposta; eliminati con la conversazione |
+| `GET /charts/{id}`, `DELETE /charts/{id}` | 10 s | Grafici di una risposta; eliminati con la conversazione o dopo `CHARTS_TTL_HOURS` |
 | `GET /dataset`, `GET /cleaning`, `POST /cleaning/rebuild`, `GET` e `PUT /dictionary` | 15-30 s | Knowledge Base dei dati |
 | `GET /health` | 3 s | `status`: `starting`, `cleaning`, `ready` o `error` |
 
@@ -219,7 +219,7 @@ La policy è difesa in profondità; il confine di sicurezza è il processo.
 | Modelli di embedding locali | `storage/models/` | Scaricati dall'interfaccia |
 | Vettori | ChromaDB | Una collection per modello di embedding |
 | Dataset pulito, codice e report | `data_agent/cache/` | Rigenerabile; scritture atomiche |
-| Grafici | `data_agent/charts/` | Eliminati con la conversazione |
+| Grafici | `data_agent/charts/` | Eliminati con la conversazione, o dopo 7 giorni (`CHARTS_TTL_HOURS`, `charts.py`) |
 
 ## 6. Tempi: catena dei timeout e scadenza del turno
 

@@ -189,6 +189,44 @@ def _run_cleaning(code: str, raw: pd.DataFrame, raw_path: Path, settings: Settin
     return clean, [str(r) for r in (report or [])], problems, clean_quality
 
 
+class DatasetLoadError(RuntimeError):
+    """Dataset o dizionario mancanti o illeggibili: il messaggio è pensato per l'interfaccia, senza percorsi."""
+
+
+def _read_inputs(settings: Settings) -> tuple[bytes, bytes]:
+    files = ((settings.data_csv_path, "Il file dei dati (CSV)"), (settings.data_dictionary_path, "Il dizionario dati"))
+    out = []
+    for path, name in files:
+        try:
+            content = path.read_bytes()
+        except FileNotFoundError:
+            raise DatasetLoadError(f"{name} non è stato trovato.") from None
+        except OSError as exc:
+            raise DatasetLoadError(f"{name} non è leggibile ({exc.strerror or type(exc).__name__}).") from None
+        if not content.strip():
+            raise DatasetLoadError(f"{name} è vuoto.")
+        out.append(content)
+    try:
+        out[1].decode("utf-8")
+    except UnicodeDecodeError:
+        raise DatasetLoadError("Il dizionario dati non è un testo UTF-8.") from None
+    return out[0], out[1]
+
+
+def read_raw_csv(csv_bytes: bytes) -> pd.DataFrame:
+    """Legge il CSV grezzo; un file non tabellare o senza le colonne di base diventa un DatasetLoadError."""
+    try:
+        raw = pd.read_csv(io.BytesIO(csv_bytes))
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as exc:
+        raise DatasetLoadError(f"Il file dei dati non è un CSV leggibile: {str(exc).splitlines()[0][:200]}") from None
+    missing = [c for c in ("id_riga", "impression_erogate") if c not in raw.columns]
+    if missing:
+        raise DatasetLoadError(f"Il file dei dati non ha le colonne attese: mancano {', '.join(missing)}.")
+    if raw.empty:
+        raise DatasetLoadError("Il file dei dati non contiene righe.")
+    return raw
+
+
 def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> CleanedData:
     """Prepara il dataset pulito.
 
@@ -203,8 +241,7 @@ def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> Cle
     raw_path, complete_path, valid_path = cache / "df_grezzo.pkl", cache / "df_completo.pkl", cache / "df.pkl"
     # file letti una volta: impronta e contenuto usati vengono dalla stessa lettura (una modifica nel frattempo
     # non finisce in cache sotto l'impronta sbagliata)
-    csv_bytes = settings.data_csv_path.read_bytes()
-    dictionary_bytes = settings.data_dictionary_path.read_bytes()
+    csv_bytes, dictionary_bytes = _read_inputs(settings)
     key = {"csv_sha256": hashlib.sha256(csv_bytes).hexdigest(), "dizionario_sha256": hashlib.sha256(dictionary_bytes).hexdigest()}
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
 
@@ -214,7 +251,7 @@ def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> Cle
     if not force and valid_path.exists() and all(meta.get(k) == v for k, v in key.items()):
         log.info("pulizia: riuso il risultato in cache (%s)", meta["created_at"])
         if "qualita" not in meta:  # cache creata prima dell'analisi di qualità: la si calcola una volta
-            raw = pd.read_csv(io.BytesIO(csv_bytes))
+            raw = read_raw_csv(csv_bytes)
             clean = safe_pickle.load_path(complete_path)
             raw_quality = analyze(raw, schema)
             meta["qualita"] = {"grezzo": raw_quality, "residui": residuals(raw_quality, analyze(clean, schema))}
@@ -222,7 +259,7 @@ def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> Cle
         return CleanedData(raw_path, complete_path, valid_path, meta["report"], meta["code"], "cache", meta["stats"],
                            meta["qualita"])
 
-    raw = pd.read_csv(io.BytesIO(csv_bytes))
+    raw = read_raw_csv(csv_bytes)
     with open(raw_path, "wb") as fh:
         pickle.dump(raw, fh)
     raw_quality = analyze(raw, schema)

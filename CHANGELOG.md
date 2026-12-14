@@ -7,6 +7,28 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 ## [Non rilasciato]
 
 ### Aggiunto
+- Scadenza dei grafici: un thread del data agent elimina ogni ora i PNG più vecchi di `CHARTS_TTL_HOURS`
+  (predefinito 168, cioè 7 giorni; 0 = mai), così non si accumulano su disco quando le conversazioni non vengono
+  eliminate, come nella demo pubblica. Nell'interfaccia un grafico scaduto diventa un avviso invece di un'immagine
+  rotta.
+- Test di robustezza:
+  - data agent (`tests/test_robustness.py`): dataset o dizionario mancanti, vuoti, non UTF-8, senza colonne
+    attese, senza righe o non tabellari; errore al primo avvio e durante un aggiornamento (si continua a servire
+    la versione precedente); analisi simultanee entro `MAX_CONCURRENT_ANALYSES`, con le altre in attesa invece che
+    in errore; ricostruzioni della pulizia simultanee (ne parte una sola); scadenza dei grafici;
+  - back end (`test/concurrency.test.js`): due messaggi insieme nella stessa conversazione (409, poi la
+    conversazione torna libera), conversazioni diverse in parallelo con cronologie separate, data agent con
+    dataset non caricato, irraggiungibile o con una risposta non JSON.
+
+### Modificato
+- Errori di caricamento del dataset in italiano e senza percorsi del server ("Il file dei dati (CSV) non è stato
+  trovato.", "non ha le colonne attese: mancano …"). Il data agent li restituisce anche in `/analyze` (503), così
+  la chat spiega perché l'analisi non è disponibile; mentre la pulizia è in corso il messaggio invita a riprovare
+  tra un minuto.
+
+## [2481db2] - 2026-12-09 - Pubblicazione su Railway: nginx risolve il back end a ogni richiesta; link alla demo online
+
+### Aggiunto
 - Pubblicazione su Railway, descritta nel README ("Su Railway"): quattro servizi sulla rete privata, solo il front
   end con un dominio pubblico, volume per Chroma, indicizzazione della documentazione all'avvio del back end.
   Link alla demo online in cima al README.
@@ -341,6 +363,7 @@ Revisione completa del sistema (front end, back end, data agent, configurazione)
 - Configurazione del repository: `.gitignore` (segreti e dati di runtime esclusi), versioni di Node e Python.
 
 [Non rilasciato]: https://github.com/giuvul/wayfare-media-agents/compare/bf44d6b...HEAD
+[2481db2]: https://github.com/giuvul/wayfare-media-agents/commit/2481db2
 [2cd0d23]: https://github.com/giuvul/wayfare-media-agents/commit/2cd0d23
 [bf44d6b]: https://github.com/giuvul/wayfare-media-agents/commit/bf44d6b
 [6cc1ffd]: https://github.com/giuvul/wayfare-media-agents/commit/6cc1ffd

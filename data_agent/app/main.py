@@ -4,7 +4,7 @@ Endpoint:
 - GET  /health              stato del servizio e del dataset pulito (senza autenticazione)
 - POST /analyze             esegue un'analisi: {task} -> {answer, code, charts, table, cleaning, ...}
 - GET  /charts/{chart_id}   immagine PNG di un grafico generato
-- DELETE /charts/{chart_id} elimina un grafico (conversazione cancellata)
+- DELETE /charts/{chart_id} elimina un grafico (conversazione cancellata; gli altri scadono, vedi charts.py)
 - GET  /cleaning            codice e report della pulizia applicata
 - POST /cleaning/rebuild    aggiorna (riusa il codice validato) o rigenera (LLM) la pulizia
 - GET  /dataset             dati grezzi o puliti, paginati e filtrabili
@@ -30,7 +30,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import dataset
+from . import charts, dataset
 from .agent import DataAnalyst
 from .cleaning import CleanedData, prepare_clean_data
 from .config import Settings, get_settings, scrub_secret_env
@@ -85,7 +85,10 @@ async def lifespan(app: FastAPI):
     app.state.semaphore = asyncio.Semaphore(settings.max_concurrent_analyses)
     # La pulizia (eventualmente generata dall'LLM) gira in background: /health risponde subito.
     threading.Thread(target=_prepare, args=(settings,), daemon=True).start()
+    stop_janitor = charts.start_janitor(settings.charts_dir, settings.charts_ttl_hours)
     yield
+    if stop_janitor:
+        stop_janitor.set()
 
 
 app = FastAPI(title="Wayfare Media — Data Agent", version="1.0.0", lifespan=lifespan)
@@ -137,6 +140,15 @@ class AnalyzeResponse(BaseModel):
     generazioni: list[str] = []  # id OpenRouter delle chiamate al modello (per verificare quale modello ha risposto)
 
 
+def _not_ready() -> str:
+    """Motivo per cui il dataset non è disponibile, mostrabile all'utente (gli errori di caricamento sono già chiari)."""
+    if state.status == "error" and state.error:
+        return f"Dataset non disponibile: {state.error.splitlines()[0][:200]}"
+    if state.status in ("starting", "cleaning"):
+        return "Dataset in preparazione: la pulizia dei dati è in corso, riprova tra un minuto."
+    return f"Dataset non pronto (stato: {state.status})."
+
+
 @app.get("/health")
 def health() -> dict:
     body = {"status": state.status, "refreshing": state.refreshing, "model": get_settings().llm_model}
@@ -150,7 +162,7 @@ def health() -> dict:
 @app.post("/analyze", response_model=AnalyzeResponse, dependencies=[Depends(require_token)])
 async def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     if state.status != "ready" or state.analyst is None or state.data is None:
-        raise HTTPException(status_code=503, detail=f"Dataset non pronto (stato: {state.status}).")
+        raise HTTPException(status_code=503, detail=_not_ready())
     settings = get_settings()
     log.info("analyze request_id=%s model=%s task=%r", req.request_id, req.model or "default", req.task[:200])
     analyst, data = state.analyst, state.data

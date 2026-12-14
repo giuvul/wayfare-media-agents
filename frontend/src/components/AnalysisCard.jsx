@@ -2,6 +2,17 @@ import { useState } from "react";
 
 import { formatCell } from "../format.js";
 
+// i grafici scadono sul server dopo qualche giorno (CHARTS_TTL_HOURS): al loro posto un avviso, non un'immagine rotta
+function Chart({ id }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return <p className="muted small chart-missing">Grafico non più disponibile: i grafici vengono eliminati dopo qualche giorno. Codice e dati dell'analisi restano nelle altre schede.</p>;
+  return (
+    <a href={`/api/charts/${id}`} target="_blank" rel="noreferrer" title="Apri il grafico a dimensione piena">
+      <img className="chart" src={`/api/charts/${id}`} alt="Grafico generato dall'analisi dei dati" loading="lazy" onError={() => setMissing(true)} />
+    </a>
+  );
+}
+
 function DataTable({ table }) {
   const numeric = table.columns.map((_, i) => table.rows.some((r) => typeof r[i] === "number"));
   return (
@@ -61,11 +72,7 @@ export default function AnalysisCard({ artifact }) {
       </div>
       <div className="card-body" role="tabpanel">
         {active === "chart" &&
-          charts.map((id) => (
-            <a key={id} href={`/api/charts/${id}`} target="_blank" rel="noreferrer" title="Apri il grafico a dimensione piena">
-              <img className="chart" src={`/api/charts/${id}`} alt="Grafico generato dall'analisi dei dati" loading="lazy" />
-            </a>
-          ))}
+          charts.map((id) => <Chart key={id} id={id} />)}
         {active === "data" && <DataTable table={artifact.table} />}
         {active === "code" && (
           <div className="code-list">
