@@ -262,6 +262,10 @@ da 3,9 s e 7.400 token a 61 ms e zero token.
   svuota la cache (middleware in `app.js`), oltre alla scadenza.
 - **Cosa non entra**: risposte con errori, strumenti falliti o analisi interrotte per limite di passi o tempo.
 - Il log del turno riporta `cache: hit | miss | no`; la risposta ha `cached: true` e l'interfaccia lo dice.
+- **Perché non anche per le domande simili**: valutato e misurato in [`eval/README.md`](../eval/README.md#cache-per-domande-simili-valutata-e-non-adottata).
+  Con tre modelli di embedding, domande con risposta diversa ("Q1"/"Q2", "2025"/"2026", "top 5"/"top 10")
+  sono più simili tra loro delle riformulazioni della stessa domanda: nessuna soglia le separa, e una risposta
+  sbagliata servita dalla cache costa più di un turno ricalcolato.
 
 ## 6. Tempi: catena dei timeout e scadenza del turno
 

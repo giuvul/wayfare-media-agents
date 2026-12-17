@@ -12,6 +12,7 @@ node eval/run.mjs --only mix-make-good --repeat 3    # stabilità di un caso
 node eval/run.mjs --base http://localhost:8080       # stack docker compose (passa da nginx)
 node eval/run.mjs --rescore eval/results/<report>.json   # ricalcola i controlli sulle risposte salvate
 node eval/retrieval.mjs                              # solo la ricerca nella documentazione (vedi sotto)
+node eval/similarity.mjs                             # cache per domande simili: si può fare in sicurezza? (vedi sotto)
 ```
 
 Il report va in `eval/results/` in Markdown e JSON (ogni turno con strumenti, input, motivo, fonti, tempi e
@@ -235,6 +236,48 @@ si sceglie un modello di embedding dalle Impostazioni): le domande di calibrazio
 (0,2) le separerebbe tutte: la sezione attesa meno simile è a 0,212. Il danno è limitato, perché l'agente deve
 comunque dire quando i passaggi non rispondono (caso `kb-assente`, superato), ma includere domande aziendali
 fuori tema nella calibrazione è il miglioramento naturale.
+
+## Cache per domande simili: valutata e non adottata
+
+La cache delle risposte serve solo la stessa prima domanda (a meno di maiuscole, spazi e punteggiatura). Estenderla
+alle domande *simili*, confrontando gli embedding, eviterebbe un turno anche per le riformulazioni. Il rischio è
+servire la risposta di un'altra domanda: "CPM medio nel Q1 2026" e "nel Q2 2026" differiscono di un carattere, ma
+hanno risposte diverse. [`similarity.mjs`](similarity.mjs) misura se la similarità separa i due casi, su
+[`similarity.json`](similarity.json): 10 riformulazioni con la stessa risposta e 14 domande quasi uguali con
+risposta diversa (anno, anno fiscale, trimestre, mese, aeroporto, codice aeroporto, metrica, top N, ordine,
+"includendo"/"escludendo", formato, segmento, "più di"/"meno di"). Usa solo gli embedding, non il modello di chat.
+
+```bash
+node eval/similarity.mjs                                          # modello di embedding attivo nell'app
+node eval/similarity.mjs --model openai/text-embedding-3-large    # un altro modello OpenRouter
+node eval/similarity.mjs --provider local --model Xenova/multilingual-e5-base
+```
+
+Risultato su tre modelli di embedding (similarità del coseno):
+
+| Modello | Riformulazioni (min / mediana) | Domande diverse (mediana / max) | Riformulazioni riconosciute senza errori | Risposte sbagliate riconoscendole tutte |
+|---|---|---|---|---|
+| Nemotron 3.5 Embed (gratuito, attivo nell'app) ([report](results/202612171055_similarita_nvidia-nemotron-3.5-embed-1b-free.md)) | 0,571 / 0,838 | 0,829 / 0,938 | 0 su 10 | 14 su 14 |
+| OpenAI text-embedding-3-large ([report](results/202612171054_similarita_openai-text-embedding-3-large.md)) | 0,620 / 0,798 | 0,881 / 0,967 | 0 su 10 | 14 su 14 |
+| Multilingual E5 base, locale ([report](results/202612171054_similarita_local-Xenova-multilingual-e5-base.md)) | 0,844 / 0,909 | 0,961 / 0,977 | 0 su 10 | 14 su 14 |
+
+Con tutti e tre i modelli le domande diverse sono in mediana **più simili** delle riformulazioni: cambiare "Q1" in
+"Q2" sposta poco il vettore, riscrivere la frase lo sposta molto. Non esiste una soglia utile: quella che non
+sbaglia mai non riconosce nessuna riformulazione, quella che le riconosce tutte sbaglia ogni domanda diversa.
+
+Le alternative considerate, e perché non sono state adottate:
+
+| Approccio | Limite |
+|---|---|
+| Solo soglia di similarità | Misurato sopra: nessuna soglia separa le due famiglie |
+| Soglia + controllo dei termini decisivi (numeri, periodi, aeroporti, metriche, negazioni devono coincidere) | Deterministico, ma va mantenuto a mano: ogni sinonimo ("primo trimestre" = Q1, "Fiumicino" = FCO) e ogni nuova dimensione è una regola in più, e un termine dimenticato produce una risposta sbagliata servita con sicurezza |
+| Riscrittura della domanda in forma strutturata con un modello (metrica, periodo, filtri) e cache su quella | La più robusta sulle riformulazioni, ma aggiunge una chiamata al modello a ogni domanda (latenza e costo, proprio ciò che la cache deve risparmiare) e il modello può dare forme diverse alla stessa domanda; adatta alle domande sui dati, meno a quelle sulla documentazione |
+| Similarità + modello giudice ("hanno la stessa risposta?") | Stesso costo della riscrittura, e il rischio di un "sì" proprio sui casi difficili come Q1/Q2 |
+
+**Scelta**: cache solo per domande identiche. In un assistente che risponde con numeri di business una risposta
+sbagliata servita in 60 ms costa più di una risposta giusta in 4 secondi. La riscrittura strutturata resta
+l'evoluzione naturale quando i volumi giustificheranno una chiamata in più per domanda; le coppie di
+`similarity.json` sono già il banco di prova per verificarla.
 
 ## Limiti
 

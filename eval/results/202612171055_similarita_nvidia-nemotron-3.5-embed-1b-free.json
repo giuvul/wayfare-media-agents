@@ -1,0 +1,187 @@
+{
+  "data": "2026-12-17T10:55:05.866Z",
+  "embedding": "nvidia/nemotron-3.5-embed-1b:free",
+  "metriche": {
+    "parafrasi": {
+      "n": 10,
+      "min": 0.5706,
+      "mediana": 0.8382499999999999,
+      "max": 0.935
+    },
+    "diverse": {
+      "n": 14,
+      "min": 0.6388,
+      "mediana": 0.8288,
+      "max": 0.9379
+    },
+    "separabili": false,
+    "soglia_sicura": {
+      "soglia": 0.938,
+      "parafrasi_riconosciute": 0
+    },
+    "soglia_che_riconosce_tutte": {
+      "soglia": 0.5706,
+      "risposte_sbagliate": 14
+    }
+  },
+  "coppie": [
+    {
+      "tipo": "parafrasi",
+      "a": "Qual è il CPM medio per formato?",
+      "b": "Dammi il CPM medio di ogni formato",
+      "similarity": 0.935
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Quante impression ha erogato Fiumicino nel 2025?",
+      "b": "Impression erogate a FCO nel 2025",
+      "similarity": 0.6213
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Qual è la spesa totale per settore?",
+      "b": "Quanto hanno speso in totale gli inserzionisti di ogni settore?",
+      "similarity": 0.7486
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Quali sono i 5 inserzionisti che spendono di più?",
+      "b": "Top 5 inserzionisti per spesa",
+      "similarity": 0.8993
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Qual è il tasso di scansione QR dei Digital Totem?",
+      "b": "Tasso di scansioni QR sui Digital Totem",
+      "similarity": 0.9325
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Come cambia il dwell medio tra i formati?",
+      "b": "Dwell medio per formato",
+      "similarity": 0.77
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Quante campagne sono state attive a Malpensa?",
+      "b": "Numero di campagne attive su MXP",
+      "similarity": 0.5706
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Mostrami il trend mensile delle impression nel 2025",
+      "b": "Andamento mese per mese delle impression erogate nel 2025",
+      "similarity": 0.8691
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Qual è la penale per la cancellazione di una campagna?",
+      "b": "Quanto si paga se si cancella una campagna?",
+      "similarity": 0.8699
+    },
+    {
+      "tipo": "parafrasi",
+      "a": "Quali formati sono disponibili nelle lounge?",
+      "b": "Che formati ci sono nelle lounge degli aeroporti?",
+      "similarity": 0.8074
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "anno",
+      "a": "Impression erogate a Fiumicino nel 2025",
+      "b": "Impression erogate a Fiumicino nel 2026",
+      "similarity": 0.8337
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "anno fiscale",
+      "a": "Spesa totale nel FY2025",
+      "b": "Spesa totale nel FY2026",
+      "similarity": 0.7712
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "trimestre",
+      "a": "CPM medio nel Q1 2026",
+      "b": "CPM medio nel Q2 2026",
+      "similarity": 0.8492
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "mese",
+      "a": "Impression erogate a marzo 2026",
+      "b": "Impression erogate ad aprile 2026",
+      "similarity": 0.8239
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "aeroporto",
+      "a": "Spesa totale a Malpensa nel 2025",
+      "b": "Spesa totale a Fiumicino nel 2025",
+      "similarity": 0.7229
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "aeroporto (codice)",
+      "a": "CPM medio a MXP",
+      "b": "CPM medio a LIN",
+      "similarity": 0.6632
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "metrica",
+      "a": "Impression pianificate per formato nel 2025",
+      "b": "Impression erogate per formato nel 2025",
+      "similarity": 0.8376
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "metrica",
+      "a": "CPM di listino medio per formato",
+      "b": "CPM contrattuale medio per formato",
+      "similarity": 0.7928
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "numero",
+      "a": "Top 5 inserzionisti per spesa",
+      "b": "Top 10 inserzionisti per spesa",
+      "similarity": 0.8976
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "ordine",
+      "a": "I 5 inserzionisti che spendono di più",
+      "b": "I 5 inserzionisti che spendono di meno",
+      "similarity": 0.8965
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "negazione",
+      "a": "Spesa totale includendo il settore Lusso",
+      "b": "Spesa totale escludendo il settore Lusso",
+      "similarity": 0.9379
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "formato",
+      "a": "Tasso di scansione QR dei Digital Totem",
+      "b": "Tasso di scansione QR dei Gate Screen",
+      "similarity": 0.6388
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "segmento",
+      "a": "Conversioni del segmento Business nel 2025",
+      "b": "Conversioni del segmento Leisure nel 2025",
+      "similarity": 0.6825
+    },
+    {
+      "tipo": "diversa",
+      "differenza": "soglia",
+      "a": "Campagne con più di 100.000 impression",
+      "b": "Campagne con meno di 100.000 impression",
+      "similarity": 0.8342
+    }
+  ]
+}
