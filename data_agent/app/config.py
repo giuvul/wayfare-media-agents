@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     cache_dir: Path = SERVICE_DIR / "cache"
     log_level: str = Field(default="info", pattern="^(fatal|error|warn|info|debug|trace)$")  # come il back end
     charts_ttl_hours: float = Field(default=168, ge=0)  # grafici più vecchi eliminati (7 giorni); 0 = mai
+    charts_max_mb: float = Field(default=500, ge=0)  # spazio massimo dei grafici: oltre, si eliminano i più vecchi; 0 = nessun limite
+    # spazio libero minimo sul disco: sotto, si eliminano i grafici più vecchi; 0 = nessun controllo
+    charts_min_free_mb: float = Field(default=200, ge=0)
+    charts_check_minutes: float = Field(default=15, gt=0)  # ogni quanto si controllano scadenza e spazio
 
     # Limiti di esecuzione (catena dei timeout: chat 120 s > richiesta 60 s > singola esecuzione 15 s);
     # il back end può concedere meno tempo per singola richiesta (timeout_s, scadenza del turno propagata)

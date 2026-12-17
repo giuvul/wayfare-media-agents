@@ -1,4 +1,4 @@
-"""Richieste simultanee, errori nel caricamento del dataset (e ripresa dopo l'errore), scadenza dei grafici."""
+"""Richieste simultanee, errori nel caricamento del dataset (e ripresa dopo l'errore), pulizia dei grafici."""
 
 import os
 import re
@@ -250,7 +250,7 @@ def test_ricostruzioni_simultanee_ne_parte_una_sola(monkeypatch):
     assert len(started) == 1
 
 
-# --- scadenza dei grafici ---
+# --- pulizia dei grafici: scadenza e spazio su disco ---
 
 def test_grafici_scaduti_eliminati(tmp_path):
     now = time.time()
@@ -264,8 +264,58 @@ def test_grafici_scaduti_eliminati(tmp_path):
     assert charts.purge_expired(tmp_path / "manca", 1) == 0
 
 
-def test_janitor_disattivato_con_ttl_zero(tmp_path):
+def test_janitor_disattivato_solo_con_tutte_le_regole_a_zero(tmp_path):
     assert charts.start_janitor(tmp_path, 0) is None
-    stop = charts.start_janitor(tmp_path, 1, interval_s=0.05)
-    assert stop is not None
-    stop.set()
+    assert charts.start_janitor(tmp_path, 0, 0, 0) is None
+    for stop in (charts.start_janitor(tmp_path, 1, interval_s=0.05),
+                 charts.start_janitor(tmp_path, 0, min_free_mb=1, interval_s=0.05)):
+        assert stop is not None
+        stop.set()
+
+
+def make_charts(directory: Path, n: int, size: int = 100) -> list[Path]:
+    """`n` PNG da `size` byte, dal più vecchio (indice 0) al più recente."""
+    now, paths = time.time(), []
+    for i in range(n):
+        path = directory / f"{i:032x}.png"
+        path.write_bytes(b"x" * size)
+        os.utime(path, (now - (n - i) * 60, now - (n - i) * 60))
+        paths.append(path)
+    return paths
+
+
+def test_oltre_lo_spazio_massimo_si_eliminano_i_grafici_piu_vecchi(tmp_path):
+    paths = make_charts(tmp_path, 5)
+    (tmp_path / "altro.txt").write_bytes(b"x" * 1000)  # solo i PNG contano e vengono toccati
+    report = charts.enforce_disk_limits(tmp_path, max_bytes=250, min_free_bytes=0, disk_free=lambda p: 10**9)
+    assert report.removed == 3 and report.charts == 2 and report.charts_bytes == 200
+    assert [p.exists() for p in paths] == [False, False, False, True, True]
+    assert (tmp_path / "altro.txt").exists()
+
+
+def test_poco_spazio_libero_si_eliminano_i_piu_vecchi_finche_basta(tmp_path):
+    paths = make_charts(tmp_path, 5)
+    in_use = lambda: sum(p.stat().st_size for p in paths if p.exists())  # noqa: E731
+    disk_free = lambda p: 50 + (500 - in_use())  # noqa: E731  il disco libera ciò che si elimina
+    report = charts.enforce_disk_limits(tmp_path, max_bytes=0, min_free_bytes=260, disk_free=disk_free)
+    assert report.removed == 3 and report.free_bytes == 350 and report.low_space is False
+    assert [p.exists() for p in paths] == [False, False, False, True, True]
+
+
+def test_disco_pieno_per_altro_si_segnala_senza_errori(tmp_path, caplog):
+    make_charts(tmp_path, 3)
+    report = charts.enforce_disk_limits(tmp_path, max_bytes=0, min_free_bytes=10**6, disk_free=lambda p: 10)
+    assert report.removed == 3 and report.charts == 0 and report.low_space is True
+    # il controllo periodico lo registra come errore, senza fermarsi
+    make_charts(tmp_path, 1)
+    with caplog.at_level("WARNING", logger="data_agent.charts"):
+        report = charts.check(tmp_path, ttl_hours=0, max_mb=0, min_free_mb=10**9)
+    assert report.low_space is True
+    assert any("spazio su disco sotto la soglia" in r.message for r in caplog.records)
+
+
+def test_spazio_sufficiente_non_elimina_nulla(tmp_path):
+    paths = make_charts(tmp_path, 3)
+    report = charts.enforce_disk_limits(tmp_path, max_bytes=10**6, min_free_bytes=100, disk_free=lambda p: 10**9)
+    assert report.removed == 0 and all(p.exists() for p in paths)
+    assert charts.enforce_disk_limits(tmp_path / "manca", 1, 1).removed == 0

@@ -42,7 +42,7 @@ e le immagini dei grafici). Gli indirizzi arrivano da variabili d'ambiente (`DAT
 | Endpoint | Timeout lato back end | Uso |
 |---|---|---|
 | `POST /analyze` | tempo rimasto al turno + margine, al massimo 75 s | Corpo: `task` (3-4000 caratteri), `timeout_s` e `model` (quello delle Impostazioni). La chiave non viaggia mai verso il data agent. Risposta: `answer`, `code`, `charts`, `table`, `cleaning`, `completa`, `generazioni`, `error` |
-| `GET /charts/{id}`, `DELETE /charts/{id}` | 10 s | Grafici di una risposta; eliminati con la conversazione o dopo `CHARTS_TTL_HOURS` |
+| `GET /charts/{id}`, `DELETE /charts/{id}` | 10 s | Grafici di una risposta; eliminati con la conversazione, dopo `CHARTS_TTL_HOURS` o per i limiti di spazio |
 | `GET /dataset`, `GET /cleaning`, `POST /cleaning/rebuild`, `GET` e `PUT /dictionary` | 15-30 s | Knowledge Base dei dati |
 | `GET /health` | 3 s | `status`: `starting`, `cleaning`, `ready` o `error` |
 
@@ -241,7 +241,7 @@ La policy è difesa in profondità; il confine di sicurezza è il processo.
 | Modelli di embedding locali | `storage/models/` | Scaricati dall'interfaccia |
 | Vettori | ChromaDB | Una collection per modello di embedding |
 | Dataset pulito, codice e report | `data_agent/cache/` | Rigenerabile; scritture atomiche |
-| Grafici | `data_agent/charts/` | Eliminati con la conversazione, o dopo 7 giorni (`CHARTS_TTL_HOURS`, `charts.py`) |
+| Grafici | `data_agent/charts/` | Eliminati con la conversazione, dopo 7 giorni (`CHARTS_TTL_HOURS`) o, dal più vecchio, quando superano 500 MB (`CHARTS_MAX_MB`) o sul disco restano meno di 200 MB liberi (`CHARTS_MIN_FREE_MB`); controllo ogni 15 minuti (`charts.py`) |
 | Risposte alla stessa prima domanda | `storage/app.db`, tabella `answer_cache` | 24 ore (`ANSWER_CACHE_TTL_HOURS`), al massimo 500 voci; vedi sotto |
 
 ### Cache delle risposte (`backend/src/answerCache.js`)
@@ -330,6 +330,7 @@ Back end e data agent scrivono log JSON, una riga per evento, con lo stesso form
 | Cache del dataset pulito corrotta (scrittura interrotta, disco pieno) | Nessun effetto, a parte qualche secondo in più all'avvio | Metadati illeggibili valgono come cache assente; dati illeggibili si ricalcolano riusando il codice di pulizia già validato, senza chiamare il modello |
 | Errore imprevisto in un'analisi | Per quella domanda l'assistente spiega che l'analisi non è riuscita; le altre in corso proseguono | `/analyze` risponde 500 con un messaggio senza dettagli interni e libera il posto nel limite di concorrenza; lo stack va nel log |
 | Errore in una conversazione mentre altre sono in corso | Solo quella conversazione riceve l'errore, e resta usabile | Il turno fallito viene salvato come errore e la conversazione liberata, anche se l'errore avviene nel salvataggio (`concurrency.test.js`) |
+| Disco quasi pieno | Le conversazioni più vecchie mostrano un avviso al posto del grafico | Ogni 15 minuti il data agent elimina i grafici più vecchi oltre `CHARTS_MAX_MB` o sotto `CHARTS_MIN_FREE_MB` liberi; se lo spazio manca per altro, lo segnala nel log come errore |
 
 ## 7. Deployment
 

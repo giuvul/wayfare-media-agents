@@ -85,7 +85,8 @@ async def lifespan(app: FastAPI):
     app.state.semaphore = asyncio.Semaphore(settings.max_concurrent_analyses)
     # La pulizia (eventualmente generata dall'LLM) gira in background: /health risponde subito.
     threading.Thread(target=_prepare, args=(settings,), daemon=True).start()
-    stop_janitor = charts.start_janitor(settings.charts_dir, settings.charts_ttl_hours)
+    stop_janitor = charts.start_janitor(settings.charts_dir, settings.charts_ttl_hours, settings.charts_max_mb,
+                                        settings.charts_min_free_mb, settings.charts_check_minutes * 60)
     yield
     if stop_janitor:
         stop_janitor.set()
