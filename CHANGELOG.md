@@ -6,6 +6,25 @@ Tutte le modifiche rilevanti al progetto, dalla più recente. Il formato segue
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Valutazione della cache per domande simili (`eval/similarity.mjs`, `eval/similarity.json`): 10 riformulazioni
+  e 14 domande quasi uguali con risposta diversa (Q1/Q2, 2025/2026, FY, aeroporto, metrica, top 5/10,
+  includendo/escludendo). Con Nemotron 3.5 Embed, OpenAI text-embedding-3-large ed E5 locale le domande diverse
+  sono in mediana più simili delle riformulazioni e nessuna soglia le separa: la cache resta solo per domande
+  identiche. Risultati, alternative valutate e scelta in `eval/README.md`. Commit 0d2451b.
+- Controllo periodico dello spazio dei grafici, oltre alla scadenza: ogni 15 minuti (`CHARTS_CHECK_MINUTES`) si
+  eliminano i più vecchi oltre `CHARTS_MAX_MB` (500) o finché sul disco tornano liberi `CHARTS_MIN_FREE_MB`
+  (200); se lo spazio manca per altro, errore nel log. Test in `test_robustness.py`. Commit d9f3eca.
+- Test su richieste parallele ed errori, con la ripresa dopo l'eccezione catturata: nel data agent ripresa dopo
+  un errore al primo avvio e dopo il modello irraggiungibile durante la pulizia, cache corrotta, analisi
+  parallele di cui alcune falliscono, aggiornamento fallito mentre le analisi continuano; nel back end errori
+  del modello, del data agent e del salvataggio in conversazioni parallele. Commit dcacb6f.
+
+### Corretto
+- Data agent: metadati della cache illeggibili o dati in cache troncati mandavano il servizio in errore; ora si
+  ricalcola (i dati riusando il codice validato, senza il modello). Un errore imprevisto in un'analisi risponde
+  500 con un messaggio senza dettagli interni, invece dell'errore generico del server. Commit dcacb6f.
+
 ### Modificato
 - `eval/run.mjs` conta come errore una risposta servita dalla cache delle domande identiche: la valutazione va
   eseguita con `ANSWER_CACHE_TTL_HOURS=0` (indicato in `eval/README.md`). Commit 567f785.
