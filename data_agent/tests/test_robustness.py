@@ -1,10 +1,11 @@
-"""Richieste simultanee, errori nel caricamento del dataset e scadenza dei grafici."""
+"""Richieste simultanee, errori nel caricamento del dataset (e ripresa dopo l'errore), scadenza dei grafici."""
 
 import os
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,9 @@ import app.main as main
 from app import charts
 from app.cleaning import DatasetLoadError, prepare_clean_data
 
+REPO_DIR = Path(__file__).resolve().parents[2]
+REAL_CSV = (REPO_DIR / "data" / "campagne_wayfare.csv").read_bytes()
+REAL_DICTIONARY = (REPO_DIR / "data" / "dizionario_dati.md").read_bytes()
 TOKEN = {"X-Internal-Token": main.get_settings().data_agent_token.get_secret_value()}
 
 
@@ -77,21 +81,81 @@ def test_health_e_analyze_con_dataset_in_errore(monkeypatch):
         assert r.json()["detail"] == "Dataset non disponibile: Il file dei dati (CSV) non è stato trovato."
 
 
+# --- dopo l'errore: il servizio si riprende senza essere riavviato ---
+
+def test_dopo_un_errore_al_primo_avvio_il_servizio_si_riprende(tmp_path, reference_llm):
+    settings = settings_with(tmp_path, None, REAL_DICTIONARY)
+    main._prepare(settings, llm=reference_llm)
+    assert main.state.status == "error" and main.state.analyst is None
+    assert reference_llm.calls == 0  # nessuna chiamata al modello per un file che manca
+
+    (tmp_path / "dati.csv").write_bytes(REAL_CSV)  # il file viene ripristinato
+    main._prepare(settings, llm=reference_llm)
+    assert main.state.status == "ready" and main.state.error is None
+    assert main.state.data.source == "generata" and main.state.analyst is not None
+
+
+def test_modello_irraggiungibile_durante_la_pulizia_poi_ripresa(tmp_path, reference_llm):
+    """Il caso visto in produzione: il modello non risponde durante la prima pulizia (Connection error)."""
+
+    class Unreachable:
+        def invoke(self, messages):
+            raise ConnectionError("Connection error.")
+
+    settings = settings_with(tmp_path, REAL_CSV, REAL_DICTIONARY)
+    main._prepare(settings, llm=Unreachable())
+    assert main.state.status == "error" and main.state.error == "Connection error."
+    assert main.state.refreshing is False  # niente stato bloccato: un nuovo tentativo è possibile
+
+    main._prepare(settings, llm=reference_llm)
+    assert main.state.status == "ready" and main.state.error is None
+
+
+def test_metadati_della_cache_corrotti_si_ricalcola(tmp_path, reference_llm):
+    settings = settings_with(tmp_path, REAL_CSV, REAL_DICTIONARY)
+    first = prepare_clean_data(settings, llm=reference_llm)
+    (settings.cache_dir / "pulizia.json").write_text("{scrittura interrotta", encoding="utf-8")
+
+    again = prepare_clean_data(settings, llm=reference_llm)
+    assert again.source == "generata" and reference_llm.calls == 2
+    assert again.stats["righe_valide"] == first.stats["righe_valide"]
+
+
+def test_dati_in_cache_troncati_riusa_il_codice_senza_il_modello(tmp_path, reference_llm):
+    settings = settings_with(tmp_path, REAL_CSV, REAL_DICTIONARY)
+    first = prepare_clean_data(settings, llm=reference_llm)
+    cached = settings.cache_dir / "df.pkl"
+    cached.write_bytes(cached.read_bytes()[:1000])  # disco pieno o scrittura interrotta
+
+    main._prepare(settings, llm=reference_llm)
+    assert main.state.status == "ready" and main.state.error is None
+    assert main.state.data.source == "riusata" and reference_llm.calls == 1  # nessuna nuova chiamata al modello
+    assert main.state.data.stats["righe_valide"] == first.stats["righe_valide"]
+
+
 # --- richieste simultanee ---
 
 class SlowAnalyst:
-    """Analista finto: ogni analisi dura un po' e registra quante ne girano insieme."""
+    """Analista finto: ogni analisi dura un po' e registra quante ne girano insieme.
 
-    def __init__(self, duration_s=0.2):
-        self.duration_s, self.running, self.peak, self.lock = duration_s, 0, 0, threading.Lock()
+    I compiti che contengono `fail_on` sollevano un'eccezione imprevista a metà analisi.
+    """
+
+    def __init__(self, duration_s=0.2, fail_on=None):
+        self.duration_s, self.fail_on = duration_s, fail_on
+        self.running, self.peak, self.lock = 0, 0, threading.Lock()
 
     def analyze(self, task, llm, budget):
         with self.lock:
             self.running += 1
             self.peak = max(self.peak, self.running)
-        time.sleep(self.duration_s)
-        with self.lock:
-            self.running -= 1
+        try:
+            time.sleep(self.duration_s)
+            if self.fail_on and self.fail_on in task:
+                raise RuntimeError("guasto simulato nel codice di analisi")
+        finally:
+            with self.lock:
+                self.running -= 1
         return SimpleNamespace(answer=f"ok: {task}", code=[], charts=[], table=None, steps=1, duration_ms=200,
                                error=None, complete=True, generations=[], usage={"input": 0, "output": 0, "total": 0})
 
@@ -109,6 +173,61 @@ def test_analisi_simultanee_rispettano_il_limite_di_concorrenza(monkeypatch):
     assert [r.status_code for r in responses] == [200] * 6
     assert sorted(r.json()["answer"] for r in responses) == sorted(f"ok: domanda {i}" for i in range(6))
     assert analyst.peak == 2  # mai più di due insieme, e le altre aspettano invece di fallire
+
+
+def test_analisi_che_falliscono_non_bloccano_le_altre(monkeypatch):
+    monkeypatch.setattr(main, "_prepare", lambda settings, force=False, llm=None: None)
+    monkeypatch.setattr(main.get_settings(), "max_concurrent_analyses", 2)
+    analyst = SlowAnalyst(duration_s=0.15, fail_on="guasto")
+    tasks = ["domanda 0", "guasto 1", "domanda 2", "guasto 3", "domanda 4", "domanda 5"]
+    with TestClient(main.app) as c:
+        main.state.analyst, main.state.status = analyst, "ready"
+        main.state.data = SimpleNamespace(source="cache", report=[], stats={})
+        with ThreadPoolExecutor(6) as pool:
+            responses = list(pool.map(lambda t: c.post("/analyze", json={"task": t}, headers=TOKEN), tasks))
+        # l'errore è catturato: chi lo riceve ha un messaggio chiaro, senza dettagli interni
+        for task, r in zip(tasks, responses, strict=True):
+            if "guasto" in task:
+                assert r.status_code == 500
+                assert r.json()["detail"] == "Analisi non riuscita per un errore interno: riprova."
+                assert "simulato" not in r.text
+            else:
+                assert r.status_code == 200 and r.json()["answer"] == f"ok: {task}"
+        assert analyst.peak == 2 and analyst.running == 0
+        assert main.app.state.semaphore._value == 2  # i posti occupati dalle analisi fallite sono stati liberati
+        after = c.post("/analyze", json={"task": "domanda dopo"}, headers=TOKEN)
+        assert after.status_code == 200 and main.state.status == "ready"
+
+
+def test_aggiornamento_fallito_mentre_le_analisi_continuano(monkeypatch):
+    previous = SimpleNamespace(source="cache", report=[], stats={"righe_valide": 3})
+
+    def failing_clean(settings, force=False, llm=None):
+        time.sleep(0.2)  # l'errore arriva mentre le analisi sono in corso
+        raise DatasetLoadError("Il file dei dati (CSV) è vuoto.")
+
+    monkeypatch.setattr(main, "prepare_clean_data", failing_clean)
+    with TestClient(main.app) as c:
+        deadline = time.time() + 5  # la preparazione all'avvio usa anche lei la versione che fallisce: la si aspetta
+        while main.state.status != "error" and time.time() < deadline:
+            time.sleep(0.02)
+        analyst = SlowAnalyst(duration_s=0.3)
+        main.state.analyst, main.state.status, main.state.data, main.state.error = analyst, "ready", previous, None
+        with ThreadPoolExecutor(5) as pool:
+            rebuild = pool.submit(c.post, "/cleaning/rebuild", json={"mode": "refresh"}, headers=TOKEN)
+            analyses = [pool.submit(c.post, "/analyze", json={"task": f"domanda {i}"}, headers=TOKEN) for i in range(4)]
+            assert rebuild.result().status_code == 202
+            assert [f.result().status_code for f in analyses] == [200] * 4
+        deadline = time.time() + 5
+        while main.state.refreshing and time.time() < deadline:
+            time.sleep(0.05)
+        # l'eccezione è stata catturata: si continua sui dati precedenti, con l'errore visibile in /health
+        assert main.state.status == "ready" and main.state.data is previous and main.state.refreshing is False
+        health = c.get("/health").json()
+        assert health["status"] == "ready" and health["error"] == "Il file dei dati (CSV) è vuoto."
+        assert c.post("/analyze", json={"task": "domanda dopo"}, headers=TOKEN).status_code == 200
+        # e un nuovo aggiornamento si può avviare
+        assert c.post("/cleaning/rebuild", json={"mode": "refresh"}, headers=TOKEN).status_code == 202
 
 
 def test_ricostruzioni_simultanee_ne_parte_una_sola(monkeypatch):

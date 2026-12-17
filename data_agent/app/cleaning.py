@@ -200,6 +200,27 @@ def read_raw_csv(csv_bytes: bytes) -> pd.DataFrame:
     return raw
 
 
+def _read_meta(meta_path: Path) -> dict:
+    """Metadati della cache; un file illeggibile o alterato vale come cache assente (si ricalcola), non come errore."""
+    if not meta_path.exists():
+        return {}
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # ValueError comprende JSON non valido e testo non UTF-8
+        log.warning("pulizia: metadati della cache illeggibili (%s), la cache viene ignorata", type(exc).__name__)
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+def _frames_readable(*paths: Path) -> bool:
+    try:
+        for path in paths:
+            safe_pickle.load_path(path)
+    except Exception:  # file troncato, vuoto o con riferimenti non ammessi: in ogni caso non si può usare
+        return False
+    return True
+
+
 def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> CleanedData:
     """Prepara il dataset pulito.
 
@@ -216,12 +237,17 @@ def prepare_clean_data(settings: Settings, force: bool = False, llm=None) -> Cle
     # non finisce in cache sotto l'impronta sbagliata)
     csv_bytes, dictionary_bytes = _read_inputs(settings)
     key = {"csv_sha256": hashlib.sha256(csv_bytes).hexdigest(), "dizionario_sha256": hashlib.sha256(dictionary_bytes).hexdigest()}
-    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    meta = _read_meta(meta_path)
 
     dictionary_text = dictionary_bytes.decode("utf-8")
     schema = parse_dictionary(dictionary_text)
 
-    if not force and valid_path.exists() and all(meta.get(k) == v for k, v in key.items()):
+    cache_valid = not force and valid_path.exists() and all(meta.get(k) == v for k, v in key.items())
+    if cache_valid and not _frames_readable(complete_path, valid_path):
+        # file troncati o alterati (disco pieno, scrittura interrotta): si ricalcolano, riusando il codice validato
+        log.warning("pulizia: i dati in cache non sono leggibili, li ricalcolo")
+        cache_valid = False
+    if cache_valid:
         log.info("pulizia: riuso il risultato in cache (%s)", meta["created_at"])
         if "qualita" not in meta:  # cache creata prima dell'analisi di qualità: la si calcola una volta
             raw = read_raw_csv(csv_bytes)

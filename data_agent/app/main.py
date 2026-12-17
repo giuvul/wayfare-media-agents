@@ -188,6 +188,11 @@ async def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
             result = await asyncio.wait_for(run_in_threadpool(analyst.analyze, req.task, llm, budget), timeout=budget + 15)
         except TimeoutError as exc:
             raise HTTPException(status_code=504, detail="Analisi troppo lunga: riprova con una domanda più specifica.") from exc
+        except Exception as exc:
+            # errore imprevisto in una singola analisi: si registra con lo stack, il chiamante riceve un messaggio
+            # senza dettagli interni e il posto nel semaforo si libera per le richieste successive
+            log.exception("analisi fallita per un errore imprevisto")
+            raise HTTPException(status_code=500, detail="Analisi non riuscita per un errore interno: riprova.") from exc
     return AnalyzeResponse(
         answer=result.answer, code=result.code, charts=result.charts, table=result.table,
         cleaning={"fonte": data.source, "report": data.report, **data.stats},

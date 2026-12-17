@@ -28,3 +28,36 @@ def ground_truth():
     import json
 
     return json.loads((REPO_DIR / "data" / "generator" / "ground_truth.json").read_text(encoding="utf-8"))
+
+
+class ReferenceCleaningLLM:
+    """Modello finto per la pulizia: risponde con il codice di riferimento del generatore, che supera i controlli.
+
+    Permette di provare l'intero percorso di preparazione (anche dopo un errore) senza rete e senza costi.
+    """
+
+    model_name = "finto/pulizia-di-riferimento"
+
+    def __init__(self):
+        import inspect
+
+        import generate_dataset as g
+
+        helpers = "\n\n".join(inspect.getsource(f) for f in (g._parse_data, g._parse_cpm, g._parse_bool, g.reference_clean))
+        self.code = (
+            "import numpy as np\nimport pandas as pd\nfrom datetime import date\n\n"
+            f"MESI_IT = {g.MESI_IT!r}\nSETTORI_CANONICI = {g.SETTORI_CANONICI!r}\n\n{helpers}\n\n"
+            "def pulisci(df):\n    return reference_clean(df).drop(columns=['riga_valida']), ['pulizia di riferimento']\n"
+        )
+        self.calls = 0
+
+    def invoke(self, messages):
+        from types import SimpleNamespace
+
+        self.calls += 1
+        return SimpleNamespace(content=f"```python\n{self.code}```")
+
+
+@pytest.fixture
+def reference_llm():
+    return ReferenceCleaningLLM()

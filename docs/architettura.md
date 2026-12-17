@@ -326,6 +326,10 @@ Back end e data agent scrivono log JSON, una riga per evento, con lo stesso form
 | Analisi troppo lunga | Risposta con i risultati parziali, dichiarati come tali | Scadenza del turno propagata (vedi sopra); `completa: false` |
 | Stop o chiusura della pagina a metà risposta | La conversazione resta utilizzabile | Il turno viene interrotto e la chiamata allo strumento rimasta aperta viene chiusa al turno dopo |
 | Riavvio del back end durante una risposta | La risposta in corso resta salvata come interrotta | Spegnimento ordinato: i turni in corso vengono interrotti e salvati, poi il database viene chiuso |
+| Modello non raggiungibile durante la prima pulizia del dataset | La Knowledge Base mostra l'errore; un nuovo aggiornamento lo risolve | L'eccezione è catturata: stato `error` senza nulla di bloccato, e la ricostruzione successiva riparte da capo senza riavviare il servizio (`test_robustness.py`) |
+| Cache del dataset pulito corrotta (scrittura interrotta, disco pieno) | Nessun effetto, a parte qualche secondo in più all'avvio | Metadati illeggibili valgono come cache assente; dati illeggibili si ricalcolano riusando il codice di pulizia già validato, senza chiamare il modello |
+| Errore imprevisto in un'analisi | Per quella domanda l'assistente spiega che l'analisi non è riuscita; le altre in corso proseguono | `/analyze` risponde 500 con un messaggio senza dettagli interni e libera il posto nel limite di concorrenza; lo stack va nel log |
+| Errore in una conversazione mentre altre sono in corso | Solo quella conversazione riceve l'errore, e resta usabile | Il turno fallito viene salvato come errore e la conversazione liberata, anche se l'errore avviene nel salvataggio (`concurrency.test.js`) |
 
 ## 7. Deployment
 
